@@ -53,7 +53,7 @@ Set-Location android
 .\gradlew.bat assembleDebug
 ```
 
-The checked-in update manifest is `release/update.json`. A published build must set the real APK URL and use one stable, backed-up release signing key. Android always asks the user before installing an update.
+The checked-in update manifest is `release/update.json`, and builds check the latest GitHub release for it. The classroom APK uses the Android debug signing certificate; any production deployment must replace that with one stable, backed-up release signing key. Android always asks the user before installing an update.
 
 ## Generate classroom serials
 
