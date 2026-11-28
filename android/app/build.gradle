@@ -1,0 +1,47 @@
+plugins {
+    id "com.android.application"
+}
+
+def updateUrl = project.findProperty("MEDISCAN_UPDATE_URL") ?: ""
+
+android {
+    namespace "com.mediscan.screening"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.mediscan.trusted"
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName "1.0.0"
+        buildConfigField "String", "UPDATE_MANIFEST_URL", "\"${updateUrl}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    sourceSets {
+        main.assets.srcDirs = ["../../app"]
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "androidx.core:core:1.15.0"
+}

@@ -1,0 +1,40 @@
+{
+  "dataClass": "synthetic Mesa experiment",
+  "steps": 40,
+  "repeats": 20,
+  "results": [
+    {
+      "clone_rate": 0.05,
+      "steps": 40,
+      "repeats": 20,
+      "mean_packages_scanned": 322,
+      "mean_counterfeit_packages_scanned": 2,
+      "mean_detection_percent": 95.0,
+      "detection_stddev": 21.79,
+      "mean_invalid_code_alerts": 0.75,
+      "mean_duplicate_alerts": 1.25
+    },
+    {
+      "clone_rate": 0.15,
+      "steps": 40,
+      "repeats": 20,
+      "mean_packages_scanned": 326.25,
+      "mean_counterfeit_packages_scanned": 6.45,
+      "mean_detection_percent": 100.0,
+      "detection_stddev": 0.0,
+      "mean_invalid_code_alerts": 1.55,
+      "mean_duplicate_alerts": 4.9
+    },
+    {
+      "clone_rate": 0.3,
+      "steps": 40,
+      "repeats": 20,
+      "mean_packages_scanned": 332.55,
+      "mean_counterfeit_packages_scanned": 12.7,
+      "mean_detection_percent": 100.0,
+      "detection_stddev": 0.0,
+      "mean_invalid_code_alerts": 3.2,
+      "mean_duplicate_alerts": 9.5
+    }
+  ]
+}

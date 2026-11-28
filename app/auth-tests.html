@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>MediScan Authenticity Tests</title>
+<style>body{font:16px system-ui;max-width:900px;margin:40px auto;padding:0 20px}.ok{color:#087443}.bad{color:#b42318}li{margin:9px 0}</style>
+<h1>MediScan signed-serial tests</h1><strong id="summary">Running…</strong><ol id="out"></ol>
+<script src="js/authenticity.js"></script>
+<script>
+(async () => {
+  const registry = await fetch("data/demo-registry.json").then((r) => r.json());
+  const results = [], test = async (name, fn) => { try { await fn(); results.push([name, true]); } catch (e) { results.push([name, false, e.message]); } };
+  const eq = (a, b) => { if (a !== b) throw new Error(`expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); };
+  await test("valid P-256 signature and registered serial -> verified", async () => eq((await MSAuthenticity.verify(registry.samples.valid, registry, { recordScan:false, history:[] })).status, "verified"));
+  await test("altered signed code -> invalid", async () => eq((await MSAuthenticity.verify(registry.samples.tampered, registry, { recordScan:false, history:[] })).status, "invalid"));
+  await test("incompatible remote scans -> possible clone", async () => eq((await MSAuthenticity.verify(registry.samples.duplicateRisk, registry, { recordScan:false, history:[] })).status, "possible_clone"));
+  await test("recalled registry record blocks verification", async () => eq((await MSAuthenticity.verify(registry.samples.recalled, registry, { recordScan:false, history:[] })).status, "recalled"));
+  await test("ordinary QR is not mislabelled fake", async () => eq((await MSAuthenticity.verify("https://example.invalid/product", registry, { recordScan:false, history:[] })).status, "unsupported"));
+  await test("repeat on same device is warning, not automatic fake", async () => { const serial=registry.serials[0].serial; eq((await MSAuthenticity.verify(registry.samples.valid, registry, { recordScan:false, history:[{serial,at:new Date().toISOString()}] })).status, "repeat_scan"); });
+  await test("signed payload must match registry fields", async () => { const copy=structuredClone(registry); copy.serials[0].batch="CHANGED"; eq((await MSAuthenticity.verify(registry.samples.valid, copy, { recordScan:false, history:[] })).status, "registry_mismatch"); });
+  await test("app registry exposes public key but no private key", async () => { eq(!!registry.issuer.publicKey.d, false); eq(registry.issuer.publicKey.kty, "EC"); });
+  const pass=results.filter((x)=>x[1]).length; summary.textContent=`${pass} / ${results.length} passed`; summary.className=pass===results.length?"ok":"bad";
+  out.innerHTML=results.map(([n,ok,e])=>`<li class="${ok?'ok':'bad'}">${ok?'PASS':'FAIL'} ${n}${e?' — '+e:''}</li>`).join("");
+})();
+</script>

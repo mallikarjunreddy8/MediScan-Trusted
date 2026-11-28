@@ -1,0 +1,7 @@
+{
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "apkUrl": "",
+  "sha256": "18D2D249294600248AEC61492BEBA023B500301E2BD63A267B30F227CC706D50",
+  "notes": "Initial MediScan Trusted classroom prototype. Configure the published APK URL after the GitHub release is created."
+}

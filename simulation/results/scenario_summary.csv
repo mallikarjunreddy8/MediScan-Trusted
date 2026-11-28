@@ -1,0 +1,4 @@
+clone_rate,steps,repeats,mean_packages_scanned,mean_counterfeit_packages_scanned,mean_detection_percent,detection_stddev,mean_invalid_code_alerts,mean_duplicate_alerts
+0.05,40,20,322,2,95.0,21.79,0.75,1.25
+0.15,40,20,326.25,6.45,100.0,0.0,1.55,4.9
+0.3,40,20,332.55,12.7,100.0,0.0,3.2,9.5
