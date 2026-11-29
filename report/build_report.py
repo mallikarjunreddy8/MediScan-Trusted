@@ -349,7 +349,7 @@ h("10.2 Mesa tests",2)
 p("Five invariant tests passed in 0.014 s: serial uniqueness, exact-copy detection after the second observation, unknown unsigned-code rejection, no alerts without counterfeit activity, and fixed-seed reproducibility.")
 pic("mesa-results.png",5.75,"Fig. 5. Synthetic risky-serial detection across repeated Mesa scenarios. These percentages are not real diagnostic accuracy.")
 h("10.3 Android verification",2)
-table(["Check","Result"], [("Gradle build","Successful"),("Package","com.mediscan.trusted.debug, version 1.0.0-debug"),("Android support","API 24 minimum; API 36 target"),("Signature","APK Signature Scheme v2 verified"),("Final SHA-256","64ADABF4F2529756036B464D7B662D4B5310807F3993ADA8869D5900C063C456"),("Device installation","Pending because no ADB phone was connected")], [2.1,4.6],8.2)
+table(["Check","Result"], [("Gradle build","Successful"),("Package","com.mediscan.trusted.debug, version 1.1.0-debug"),("Android support","API 24 minimum; API 36 target"),("Signature","APK Signature Scheme v2 verified"),("Final SHA-256","50D2856D3440026070B12F5A07A2D269C11AF063CD6C97EB107ACC9ADDB2DFCA"),("Device installation","Pending because no ADB phone was connected")], [2.1,4.6],8.2)
 h("10.4 Interpretation of results",2)
 p("The automated results establish internal consistency: known records trigger the intended rule, altered signatures fail, repeated serials are escalated and safety wording remains conservative. They do not establish clinical sensitivity, market prevalence or chemical authenticity. The Mesa chart reaches high detection in these synthetic high-activity scenarios because repeated observations eventually expose copied serials; it must not be quoted as real-world accuracy.")
 

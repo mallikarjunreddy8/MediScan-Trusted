@@ -39,7 +39,7 @@
       case "rec.nsq": return ["Failed quality test", `Batch ${p.batch}${what ? ` of ${what}` : ""} was declared Not of Standard Quality by CDSCO (${p.reported}). Reason: ${p.reason}`];
       case "rec.possible": return ["Batch no. listed", `A batch with the same number (${p.batch}) is listed${p.type === "fake" ? " as fake" : " as substandard"} for ${what || "another product"}. If that's the medicine you have, don't use it.`];
       case "rec.clear": return ["Not on any alert", `Batch ${p.batch} isn't on CDSCO's fake or substandard lists (updated ${p.updated}).`];
-      case "rec.offline": return ["Not checked", "Government records couldn't be loaded. Check your internet connection."];
+      case "rec.offline": return ["Not checked", "The bundled government-alert file could not be opened. Restart the app and try again."];
       case "rec.noBatch": return ["Batch not read", "Couldn't read a batch number, so it couldn't be checked against government records."];
       case "exp.expired": return [`Expired ${p.exp}`, `Expired in ${p.exp}.`];
       case "exp.futureMfg": return ["Check the date", `We read the manufacturing date as ${p.mfg} (expiry ${p.exp}), which isn't possible. It may be a reading error; if the pack really says that, it's fake.`];
@@ -90,7 +90,7 @@
     $("altMeta").textContent = `${data.count.toLocaleString("en-IN")} current PMBI catalogue products • updated ${new Date(data.fetchedAt).toLocaleDateString("en-IN")}`;
     return data;
   }).catch(() => {
-    $("altMeta").textContent = "Product catalogue could not be loaded. Check the internet or refresh the catalogue file.";
+    $("altMeta").textContent = "The bundled product catalogue could not be opened. Restart the app and try again.";
     return null;
   });
   const warmUp = () => V.paddleOcr().catch(() => {}); // start downloading the reader as soon as the user shows intent
@@ -312,7 +312,7 @@
 
 // Opened by double-clicking index.html: the OCR models can't load from file://, and reading falls
 // back to the much weaker Tesseract. Say so plainly instead of giving poor results silently.
-if (location.protocol === "file:") {
+if (location.protocol === "file:" && !window.MediScanAndroid) {
   document.body.insertAdjacentHTML("afterbegin",
     '<div style="position:fixed;top:0;left:0;right:0;z-index:99;background:#b91c1c;color:#fff;padding:10px 14px;font:600 14px/1.4 system-ui;text-align:center">' +
     "Text reading needs the app to be served. Close this page and double-click START_MEDISCAN.bat in the MediScan-AI folder.</div>");

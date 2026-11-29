@@ -17,7 +17,7 @@
 ## Android package
 
 - Gradle `assembleDebug`: successful.
-- Package: `com.mediscan.trusted.debug`, version 1.0.0-debug.
+- Package: `com.mediscan.trusted.debug`, version 1.1.0-debug.
 - Minimum Android: API 24; target API 36.
 - APK Signature Scheme v2 verification: successful.
 - APK embeds `alerts.json`, `pmbi-products.json`, `demo-registry.json`, `authenticity.js`, `packaging.js` and the main web UI.

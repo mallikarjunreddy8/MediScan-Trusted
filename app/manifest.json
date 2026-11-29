@@ -1,10 +1,10 @@
 {
-  "name": "MediScan",
+  "name": "MediScan Trusted",
   "short_name": "MediScan",
-  "description": "Scan a medicine pack to check if it's genuine, fake, substandard or expired.",
+  "description": "Offline-first medicine pack screening with local OCR and public safety data.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f6f7fb",
-  "theme_color": "#f6f7fb",
+  "background_color": "#0b1e3f",
+  "theme_color": "#0b1e3f",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

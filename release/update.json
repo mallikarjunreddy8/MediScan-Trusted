@@ -1,7 +1,7 @@
 {
-  "versionCode": 1,
-  "versionName": "1.0.0",
-  "apkUrl": "https://github.com/mallikarjunreddy8/MediScan-Trusted/releases/latest/download/MediScan-Trusted-1.0.0-debug.apk",
-  "sha256": "64ADABF4F2529756036B464D7B662D4B5310807F3993ADA8869D5900C063C456",
-  "notes": "Initial MediScan Trusted classroom prototype with OCR, public-alert checks, signed demo serials, clone-risk history, composition alternatives and Mesa evidence."
+  "versionCode": 2,
+  "versionName": "1.1.0",
+  "apkUrl": "https://github.com/mallikarjunreddy8/MediScan-Trusted/releases/latest/download/MediScan-Trusted-1.1.0-debug.apk",
+  "sha256": "50D2856D3440026070B12F5A07A2D269C11AF063CD6C97EB107ACC9ADDB2DFCA",
+  "notes": "Friendlier offline-first home screen, local-status guidance, corrected bundled OCR model loading and a manual GitHub update check."
 }

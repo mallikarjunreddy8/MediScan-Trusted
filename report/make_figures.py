@@ -74,7 +74,7 @@ def mesa_chart():
         d.text((x,y-18),f"{val:.0f}%",font=font(25,True),fill="#08724A",anchor="ms")
         d.text((x,bottom+32),f"Injection rate {float(row['clone_rate'])*100:.0f}%",font=font(21,True),fill="#334E73",anchor="ma")
         d.text((x,bottom+66),f"mean counterfeit scans {row['mean_counterfeit_packages_scanned']}",font=font(17),fill="#5B6B82",anchor="ma")
-    d.text((55,430),"Detected risky\nserials (%)",font=font(22,True),fill="#334E73",anchor="mm")
+    d.text((90,430),"Detected risky\nserials (%)",font=font(21,True),fill="#334E73",anchor="mm")
     d.text((750,825),"Simulation outcome only; not diagnostic or real-world accuracy",font=font(21,True),fill="#A15C00",anchor="ma")
     im.save(ASSETS/"mesa-results.png")
 

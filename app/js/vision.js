@@ -192,7 +192,7 @@
       const here = (p) => new URL(p, location.href).href;
       const make = (backend) => PaddleOCR.create({
         textDetectionModelName: "PP-OCRv5_mobile_det", textDetectionModelAsset: { url: here("models/ocr/PP-OCRv5_mobile_det_onnx_infer.tar") },
-        textRecognitionModelName: "en_PP-OCRv5_mobile_rec", textRecognitionModelAsset: { url: here("models/ocr/en_PP-OCRv5_mobile_rec_onnx_infer.tar") },
+        textRecognitionModelName: "PP-OCRv5_mobile_rec", textRecognitionModelAsset: { url: here("models/ocr/PP-OCRv5_mobile_rec_onnx_infer.tar") },
         ortOptions: { backend, wasmPaths: ORT },
       });
       if (navigator.gpu) { try { return await make("webgpu"); } catch (_) { /* fall back to CPU */ } }

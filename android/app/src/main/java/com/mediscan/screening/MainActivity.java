@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.webkit.ValueCallback;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -24,6 +25,14 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> pendingFiles;
     private Uri cameraOutput;
+    private UpdateChecker updateChecker;
+
+    private final class AndroidBridge {
+        @JavascriptInterface
+        public void checkForUpdates() {
+            runOnUiThread(() -> updateChecker.check(true));
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +51,7 @@ public class MainActivity extends Activity {
         settings.setAllowUniversalAccessFromFileURLs(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        webView.addJavascriptInterface(new AndroidBridge(), "MediScanAndroid");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -67,8 +77,9 @@ public class MainActivity extends Activity {
             }
         });
 
+        updateChecker = new UpdateChecker(this);
         webView.loadUrl("file:///android_asset/index.html");
-        new UpdateChecker(this).check(false);
+        updateChecker.check(false);
     }
 
     private void openImageChooser(WebChromeClient.FileChooserParams params) {
