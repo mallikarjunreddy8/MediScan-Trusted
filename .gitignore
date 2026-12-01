@@ -8,6 +8,7 @@ release/*.apk
 report/rendered/
 report/rendered_110/
 report/qa_render_110/
+tools/vendor-builder/node_modules/
 report/MediScan_Trusted_Project_Report.docx
 report/MediScan_Trusted_Project_Report.pdf
 report/~$*.docx

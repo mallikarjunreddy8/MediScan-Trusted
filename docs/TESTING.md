@@ -5,6 +5,7 @@
 - Medicine decision engine: 26/26 tests passed.
 - Signed serial verifier: 8/8 tests passed.
 - Packaging-reference comparison: 4/4 tests passed.
+- Bundled PaddleOCR smoke test: passed without a network-hosted library or model.
 - Integrated home screen: no browser console errors.
 
 ## Mesa model
@@ -17,9 +18,9 @@
 ## Android package
 
 - Gradle `assembleDebug`: successful.
-- Package: `com.mediscan.trusted.debug`, version 1.1.0-debug.
+- Package: `com.mediscan.trusted.debug`, version 1.2.0-debug.
 - Minimum Android: API 24; target API 36.
 - APK Signature Scheme v2 verification: successful.
-- APK embeds `alerts.json`, `pmbi-products.json`, `demo-registry.json`, `authenticity.js`, `packaging.js` and the main web UI.
-- SHA-256: `18D2D249294600248AEC61492BEBA023B500301E2BD63A267B30F227CC706D50`.
+- APK embeds the OCR engine and models, QR/HEIC readers, local datasets, authenticity and packaging modules, and the complete web UI. No separate runtime files or local server are required.
+- SHA-256: `4F080C72A61CDB58F87ACFA58131AA0D578A28374EAD57A59050B2940E0DCB36`.
 - Physical-device installation remains to be tested because no ADB device was connected during packaging.

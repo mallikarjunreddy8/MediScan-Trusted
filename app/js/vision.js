@@ -7,7 +7,7 @@
  */
 (function (global) {
   "use strict";
-  const CDN = "https://cdn.jsdelivr.net/npm/";
+  const localAsset = (path) => new URL(path, location.href).href;
 
   function loadScript(src) {
     return new Promise((ok, fail) => {
@@ -42,7 +42,7 @@
     let src;
     if (kind === "heic") {
       try {
-        await loadScript(CDN + "heic2any@0.0.4/dist/heic2any.min.js");
+        await loadScript(localAsset("vendor/heic2any.min.js"));
         const out = await global.heic2any({ blob: file, toType: "image/jpeg", quality: 0.92 });
         src = await decodeBlob(Array.isArray(out) ? out[0] : out);
       } catch (_) { throw { reason: "heic" }; }
@@ -75,7 +75,7 @@
     }
     if (detector) { try { return (await detector.detect(source)).map((b) => b.rawValue).filter(Boolean); } catch (_) {} }
     try {
-      await loadScript(CDN + "jsqr@1.4.0/dist/jsQR.min.js");
+      await loadScript(localAsset("vendor/jsQR.js"));
       const c = toCanvasNoClose(source, 1000), d = c.getContext("2d").getImageData(0, 0, c.width, c.height);
       const r = global.jsQR(d.data, c.width, c.height, { inversionAttempts: "attemptBoth" });
       return r && r.data ? [r.data] : [];
@@ -91,10 +91,7 @@
   // ---------------------------------------------------------------- OCR
   let ocr = null, onOcrProgress = null;
   function ocrWorker() {
-    ocr = ocr || loadScript(CDN + "tesseract.js@5.1.1/dist/tesseract.min.js").then(() =>
-      global.Tesseract.createWorker("eng", 1, { logger: (m) => onOcrProgress && m.progress != null && onOcrProgress(m.status, m.progress) }));
-    ocr.catch(() => (ocr = null));
-    return ocr;
+    return Promise.reject(new Error("The legacy OCR fallback is not included in the offline app"));
   }
   function prepForOcr(c, turns) {
     const s = Math.min(1, 1800 / Math.max(c.width, c.height)), w = Math.round(c.width * s), h = Math.round(c.height * s);
@@ -183,20 +180,21 @@
   // ---------------------------------------------------------------- PaddleOCR (primary reader)
   // Official PaddleOCR browser SDK, PP-OCRv5 mobile models (~13 MB, downloaded once). Uses the
   // graphics chip (WebGPU) when the browser has it: ~2 s per photo instead of ~10 s on the CPU.
-  const PADDLE = CDN + "@paddleocr/paddleocr-js@0.4.2/+esm", ORT = CDN + "onnxruntime-web@1.22.0/dist/";
+  const PADDLE = localAsset("vendor/paddleocr.js"), ORT = localAsset("vendor/ort/");
   let paddle = null;
   function paddleOcr() {
     paddle = paddle || (async () => {
-      const { PaddleOCR } = await import(PADDLE);
+      await loadScript(PADDLE);
+      const { PaddleOCR } = global.MSPaddleOCR || {};
+      if (!PaddleOCR) throw new Error("Bundled PaddleOCR library did not load");
       // Models are served from this app (the official download server is in China and can take minutes from India).
       const here = (p) => new URL(p, location.href).href;
-      const make = (backend) => PaddleOCR.create({
+      const make = () => PaddleOCR.create({
         textDetectionModelName: "PP-OCRv5_mobile_det", textDetectionModelAsset: { url: here("models/ocr/PP-OCRv5_mobile_det_onnx_infer.tar") },
         textRecognitionModelName: "PP-OCRv5_mobile_rec", textRecognitionModelAsset: { url: here("models/ocr/PP-OCRv5_mobile_rec_onnx_infer.tar") },
-        ortOptions: { backend, wasmPaths: ORT },
+        ortOptions: { backend: "wasm", wasmPaths: ORT, numThreads: 1 },
       });
-      if (navigator.gpu) { try { return await make("webgpu"); } catch (_) { /* fall back to CPU */ } }
-      return make("wasm");
+      return make();
     })();
     paddle.catch(() => (paddle = null));
     return paddle;
@@ -251,13 +249,9 @@
     return { text, confidence: conf, engine: "PaddleOCR (" + (await ocr).getInitializationSummary().detProvider + ")" };
   }
 
-  /** Reads all text on a pack: PaddleOCR first, Tesseract only if PaddleOCR can't load. */
+  /** Reads all text on a pack with the fully bundled offline PaddleOCR engine. */
   async function readText(canvas, onStep) {
-    try { return await readWithPaddle(canvas); }
-    catch (paddleError) {
-      console.warn("PaddleOCR failed; using Tesseract fallback", paddleError);
-      return { ...(await readWithTesseract(canvas, onStep)), engine: "Tesseract" };
-    }
+    return readWithPaddle(canvas);
   }
 
   /**

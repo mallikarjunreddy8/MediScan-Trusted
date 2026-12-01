@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@paddleocr/paddleocr-js": "0.4.2",
+    "esbuild": "0.27.0",
+    "heic2any": "0.0.4",
+    "jsqr": "1.4.0",
+    "onnxruntime-web": "1.22.0"
+  }
+}

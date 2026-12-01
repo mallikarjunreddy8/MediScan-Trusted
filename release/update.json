@@ -1,7 +1,7 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1.0",
-  "apkUrl": "https://github.com/mallikarjunreddy8/MediScan-Trusted/releases/latest/download/MediScan-Trusted-1.1.0-debug.apk",
-  "sha256": "50D2856D3440026070B12F5A07A2D269C11AF063CD6C97EB107ACC9ADDB2DFCA",
-  "notes": "Friendlier offline-first home screen, local-status guidance, corrected bundled OCR model loading and a manual GitHub update check."
+  "versionCode": 3,
+  "versionName": "1.2.0",
+  "apkUrl": "https://github.com/mallikarjunreddy8/MediScan-Trusted/releases/latest/download/MediScan-Trusted-1.2.0-debug.apk",
+  "sha256": "4F080C72A61CDB58F87ACFA58131AA0D578A28374EAD57A59050B2940E0DCB36",
+  "notes": "Standalone offline OCR, native Android camera and photo picker, safer OCR timeout handling, and secure in-app asset loading with no separate model files or local server."
 }

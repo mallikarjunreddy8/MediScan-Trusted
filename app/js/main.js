@@ -94,6 +94,10 @@
     return null;
   });
   const warmUp = () => V.paddleOcr().catch(() => {}); // start downloading the reader as soon as the user shows intent
+  const withTimeout = (promise, ms) => Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error("OCR timed out")), ms)),
+  ]);
 
   // ---------------------------------------------------------------- camera
   let stream = null;
@@ -120,6 +124,7 @@
   async function openCamera() {
     warmUp();
     $("camHint").textContent = HINT[sides.length ? 1 : 0];
+    if (window.MediScanAndroid) return $("nativeCam").click(); // reliable native Android camera / photo picker
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) return $("nativeCam").click(); // phone's camera app
     $("camera").hidden = false;
     try {
@@ -171,7 +176,10 @@
       const texts = [], confs = [], engines = [];
       for (const [i, c] of canvases.entries()) {            // one after another: the reader runs one photo at a time
         if (i) $("thumb").src = c.toDataURL("image/jpeg", 0.7);
-        const [ocr, codes] = await Promise.all([V.readText(c).catch(() => null), V.readCodes(c).catch(() => [])]);
+        const [ocr, codes] = await Promise.all([
+          withTimeout(V.readText(c), 60000).catch((error) => { evidence.ocrFailed = true; evidence.ocrError = error.message; return null; }),
+          V.readCodes(c).catch(() => []),
+        ]);
         if (ocr) { texts.push(ocr.text); confs.push(ocr.confidence || 0); engines.push(ocr.engine); }
         evidence.codes.push(...codes);
       }
@@ -239,7 +247,8 @@
           $("dateChoices").append(button);
         }
       }
-      $("fixLabel").textContent = reviewPhoto || r.needsReview ? "Compare the batch and expiry with the photo. Select or enter the printed expiry:"
+      $("fixLabel").textContent = r.evidence.ocrFailed ? "Automatic text reading could not finish on this device. Enter the batch number and expiry printed on the pack:"
+        : reviewPhoto || r.needsReview ? "Compare the batch and expiry with the photo. Select or enter the printed expiry:"
         : needBatch && needExp ? "Couldn't read the batch number and expiry. Type them from the pack:"
         : needBatch ? "Couldn't read the batch number. Type it from the pack:" : "Couldn't read the expiry date. Type it from the pack:";
     }
