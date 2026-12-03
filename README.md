@@ -59,12 +59,3 @@ The checked-in update manifest is `release/update.json`, and builds check the la
 
 Run `node tools/generate_demo_registry.js`. The script creates a local P-256 signing key that is excluded from Git and writes signed demonstration records to the app data folder. The application contains only the public verification key.
 
-## Evaluation material
-
-- Final 16-page report: `report/MediScan_Trusted_Project_Report_Final.pdf`
-- Architecture and data notes: `docs/`
-- Presentation/viva guide: `docs/VIVA_GUIDE.md`
-- Test evidence: `docs/TESTING.md`
-
-The repository intentionally documents dataset leakage found in the earlier image set. The former 98.7% classifier score is not claimed as a valid project result.
-
