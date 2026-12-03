@@ -1,0 +1,7 @@
+{
+  "versionCode": 14,
+  "versionName": "1.3.1",
+  "apkUrl": "https://github.com/mallikarjunreddy8/MediScan-Trusted/releases/latest/download/MediScan-Trusted-1.3.1-debug.apk",
+  "sha256": "62764AE1EA2027C291D01DD91BCCEC2499F407149150A8BCF4C88D7646F79658",
+  "notes": "Faster local OCR, fixed Android photo imports and expiry entry, tested PMBI same-composition examples with common-use summaries, and a simplified home screen with update and developer controls."
+}

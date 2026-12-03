@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071427">
+  <meta name="description" content="See how MediScan checks medicine packs, reads labels, and explains every result privately on your phone.">
+  <title>MediScan — Know what you’re taking</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink:#f5f7fb; --muted:#9aabc2; --navy:#071427; --navy2:#0c203c; --line:rgba(176,203,239,.18); --blue:#63b8ff; --mint:#45e0b2; --yellow:#ffc85c; --red:#ff796c; --font:'DM Sans',system-ui,sans-serif; --display:'Space Grotesk',var(--font); }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; color:var(--ink); background:var(--navy); font:16px/1.6 var(--font); -webkit-font-smoothing:antialiased; }
+    a { color:inherit; text-decoration:none; }
+    img { display:block; max-width:100%; }
+    .shell { width:min(1120px, calc(100% - 48px)); margin:auto; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; padding:28px 0; }
+    .brand { display:flex; align-items:center; gap:11px; font-weight:700; letter-spacing:-.02em; }
+    .brand img { width:35px; height:35px; }
+    .nav { display:flex; align-items:center; gap:24px; color:#bfd0e6; font-size:14px; }
+    .nav a:hover { color:#fff; }
+    .nav .nav-cta { padding:10px 16px; border:1px solid var(--line); border-radius:999px; color:#fff; }
+    .hero { min-height:720px; display:grid; grid-template-columns:minmax(0, .9fr) minmax(360px, 1.1fr); align-items:center; gap:54px; padding:48px 0 96px; }
+    .eyebrow { display:inline-flex; width:max-content; padding:7px 13px; border:1px solid rgba(69,224,178,.28); border-radius:999px; color:var(--mint); background:rgba(69,224,178,.08); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+    h1,h2,h3 { font-family:var(--display); letter-spacing:-.055em; line-height:1.04; margin:0; }
+    h1 { margin-top:24px; max-width:650px; font-size:clamp(52px, 7vw, 92px); }
+    h1 em { color:var(--blue); font-style:normal; }
+    .hero-copy { max-width:520px; margin:25px 0 0; color:var(--muted); font-size:18px; }
+    .hero-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
+    .button { display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:0 20px; border-radius:15px; font-weight:700; transition:transform .2s, background .2s; }
+    .button:hover { transform:translateY(-2px); }
+    .button.primary { color:#061326; background:var(--blue); box-shadow:0 18px 35px rgba(99,184,255,.18); }
+    .button.secondary { border:1px solid var(--line); color:#d5e3f4; }
+    .microproof { display:flex; flex-wrap:wrap; gap:9px; margin-top:28px; }
+    .microproof span { padding:8px 12px; border:1px solid var(--line); border-radius:999px; color:#b8c8dc; font-size:13px; background:rgba(255,255,255,.035); }
+    .hero-art { position:relative; min-height:570px; display:grid; place-items:center; }
+    .hero-art::before { content:""; position:absolute; width:470px; height:470px; border-radius:50%; background:radial-gradient(circle, rgba(69,224,178,.19), transparent 68%); filter:blur(3px); }
+    .device { position:relative; width:min(315px, 68%); transform:rotate(7deg); border:9px solid #122a4b; border-radius:38px; box-shadow:0 30px 75px rgba(0,0,0,.42); overflow:hidden; z-index:2; }
+    .device img { width:100%; }
+    .device-back { position:absolute; width:min(270px, 58%); transform:translate(-68px, 58px) rotate(-8deg); opacity:.92; filter:saturate(.9); z-index:1; }
+    .stamp { position:absolute; right:4%; bottom:12%; z-index:3; width:130px; height:130px; display:grid; place-items:center; text-align:center; border:1px solid rgba(255,200,92,.55); border-radius:50%; color:var(--yellow); background:rgba(7,20,39,.88); font:700 13px/1.15 var(--display); transform:rotate(-12deg); }
+    .section { padding:110px 0; border-top:1px solid var(--line); }
+    .section-head { max-width:680px; margin-bottom:56px; }
+    .kicker { margin:0 0 14px; color:var(--mint); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+    h2 { font-size:clamp(36px, 5vw, 62px); }
+    .section-intro { color:var(--muted); font-size:18px; margin:20px 0 0; max-width:600px; }
+    .feature { display:grid; grid-template-columns:1fr 1fr; gap:76px; align-items:center; margin:70px 0; }
+    .feature.reverse .feature-visual { order:2; }
+    .feature-visual { position:relative; padding:18px; border:1px solid var(--line); border-radius:28px; background:linear-gradient(145deg, rgba(20,53,91,.75), rgba(9,26,49,.7)); box-shadow:0 20px 60px rgba(0,0,0,.22); }
+    .feature-visual::after { content:""; position:absolute; inset:12px; border:1px solid rgba(255,255,255,.07); border-radius:20px; pointer-events:none; }
+    .feature-visual img { width:100%; border-radius:16px; }
+    .feature h3 { font-size:clamp(28px, 3vw, 42px); }
+    .feature p { color:var(--muted); font-size:17px; }
+    .feature ul { padding:0; margin:22px 0 0; list-style:none; display:grid; gap:13px; }
+    .feature li { display:flex; gap:12px; color:#d8e5f4; }
+    .feature li::before { content:'✓'; display:grid; place-items:center; flex:0 0 23px; width:23px; height:23px; border-radius:50%; color:#062039; background:var(--mint); font-size:13px; font-weight:800; }
+    .feature li.warning::before { content:'!'; background:var(--yellow); }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .card { min-height:210px; padding:24px; border:1px solid var(--line); border-radius:22px; background:linear-gradient(160deg, rgba(15,43,76,.7), rgba(8,24,45,.75)); }
+    .card-num { color:var(--blue); font:700 14px var(--display); }
+    .card h3 { margin-top:56px; font-size:25px; letter-spacing:-.04em; }
+    .card p { margin:10px 0 0; color:var(--muted); font-size:14px; }
+    .privacy { display:grid; grid-template-columns:1fr 1fr; gap:48px; padding:42px; border-radius:28px; background:linear-gradient(135deg, #11375b, #0b233f); border:1px solid rgba(99,184,255,.25); }
+    .privacy h2 { max-width:430px; }
+    .privacy-copy { color:#bdd0e7; }
+    .privacy-copy strong { color:#fff; }
+    .developers { display:grid; grid-template-columns:1.1fr 1.9fr; gap:48px; align-items:start; }
+    .developers-copy { color:var(--muted); font-size:17px; }
+    .team-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .person { padding:22px; border:1px solid var(--line); border-radius:20px; background:rgba(255,255,255,.035); }
+    .person-mark { display:grid; place-items:center; width:42px; height:42px; margin-bottom:30px; border-radius:14px; color:#062039; background:linear-gradient(135deg,var(--blue),var(--mint)); font:700 16px var(--display); }
+    .person h3 { font-size:22px; letter-spacing:-.04em; }
+    .person p { margin:8px 0 0; color:var(--muted); font-size:13px; }
+    .cta { text-align:center; padding:120px 0 130px; }
+    .cta h2 { max-width:760px; margin:auto; }
+    .cta p { max-width:520px; margin:20px auto 28px; color:var(--muted); font-size:18px; }
+    footer { display:flex; justify-content:space-between; gap:20px; padding:24px 0 36px; color:#7f94af; font-size:13px; border-top:1px solid var(--line); }
+    footer a { color:#bcd0e7; }
+    @media (max-width:820px) { .hero { grid-template-columns:1fr; padding-top:35px; } .hero-art { min-height:480px; } .feature,.privacy,.developers { grid-template-columns:1fr; gap:30px; } .feature.reverse .feature-visual { order:0; } .grid { grid-template-columns:1fr; } .card { min-height:170px; } .card h3 { margin-top:35px; } }
+    @media (max-width:560px) { .shell { width:min(100% - 32px, 1120px); } .nav a:not(.nav-cta) { display:none; } .topbar { padding:20px 0; } .hero { min-height:auto; padding:50px 0 75px; } h1 { font-size:clamp(48px, 15vw, 74px); } .hero-copy { font-size:16px; } .hero-art { min-height:390px; } .device { width:68%; } .device-back { width:58%; transform:translate(-34px, 38px) rotate(-8deg); } .stamp { width:105px; height:105px; right:0; bottom:7%; font-size:11px; } .section { padding:78px 0; } .privacy { padding:26px; } .team-grid { grid-template-columns:1fr; } footer { flex-direction:column; } }
+    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .button { transition:none; } }
+  </style>
+</head>
+<body>
+  <header class="shell topbar">
+    <a class="brand" href="./"><img src="icon.svg" alt="">MediScan</a>
+    <nav class="nav" aria-label="Primary navigation">
+      <a href="#features">Features</a><a href="#developers">Developers</a><a href="#privacy">Privacy</a><a class="nav-cta" href="./">Open scanner</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="shell hero">
+      <div>
+        <span class="eyebrow">AI medicine check</span>
+        <h1>Know what you’re <em>taking.</em></h1>
+        <p class="hero-copy">MediScan reads the pack, checks the batch against official alerts, and gives you one clear result — with the evidence to back it up.</p>
+        <div class="hero-actions"><a class="button primary" href="./">Scan a medicine</a><a class="button secondary" href="#features">See how it works</a></div>
+        <div class="microproof"><span>Front + back photos</span><span>6,890 official alerts</span><span>Private on-device checks</span></div>
+      </div>
+      <div class="hero-art" aria-label="MediScan result screens">
+        <div class="device-back"><img src="features-assets/app_genuine.png" alt="MediScan likely genuine result"></div>
+        <div class="device"><img src="features-assets/app_home.png" alt="MediScan scan screen"></div>
+        <div class="stamp">READ THE<br>DETAILS<br>BEHIND THE<br>ANSWER</div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="shell">
+        <div class="section-head"><p class="kicker">What it does</p><h2>A careful check, in a few seconds.</h2><p class="section-intro">The experience is built to make the important parts obvious: what was read, what was checked, and what you should do next.</p></div>
+        <article class="feature"><div class="feature-visual"><img src="features-assets/app_home.png" alt="MediScan home screen with scan and upload options"></div><div><h3>Start with the pack in your hand.</h3><p>Use your camera, upload a photo, or enter a batch number when the print is hard to read.</p><ul><li>Reads medicine name, batch and expiry details</li><li>Supports front-and-back photos for more context</li><li>Works with packs that have a QR code — or don’t</li></ul></div></article>
+        <article class="feature reverse"><div class="feature-visual"><img src="features-assets/app_fake.png" alt="MediScan fake result showing an official record alert"></div><div><h3>Red flags decide immediately.</h3><p>An official fake or substandard listing, an expired date, or a QR code that contradicts the print is never buried under a vague score.</p><ul><li>Checks government records for known alerts</li><li>Calls out the exact reason for a problem</li><li>Shows batch and expiry evidence beside the verdict</li></ul></div></article>
+        <article class="feature"><div class="feature-visual"><img src="features-assets/app_genuine.png" alt="MediScan likely genuine result with evidence cards"></div><div><h3>Every answer comes with receipts.</h3><p>When no red flag is found, MediScan builds confidence from the details it can verify and tells you what it couldn’t.</p><ul><li>Explains confidence in plain language</li><li>Separates “likely genuine” from certainty</li><li>Reminds you that a screen is not a lab test</li></ul></div></article>
+      </div>
+    </section>
+
+    <section class="section"><div class="shell"><div class="section-head"><p class="kicker">The flow</p><h2>From photo to decision without the black box.</h2></div><div class="grid"><div class="card"><span class="card-num">01 / READ</span><h3>Find the useful text.</h3><p>OCR looks for the medicine name, batch, expiry, licence and manufacturer details.</p></div><div class="card"><span class="card-num">02 / CHECK</span><h3>Compare the signals.</h3><p>Official records, expiry dates, codes and printed details are checked together.</p></div><div class="card"><span class="card-num">03 / EXPLAIN</span><h3>Show your next step.</h3><p>The result names the risk, the evidence, and when it is time to ask a pharmacist.</p></div></div></div></section>
+
+    <section class="section" id="privacy"><div class="shell"><div class="privacy"><div><p class="kicker">Private by design</p><h2>Your medicine photos stay with you.</h2></div><div class="privacy-copy"><p><strong>MediScan is designed to run on your phone.</strong> Your photos, OCR text and results are not copied to a developer dashboard or cloud database.</p><p>Use it as a fast screening tool before you take a medicine. If something looks wrong, keep the pack and bill and ask a pharmacist.</p></div></div></div></section>
+
+    <section class="section" id="developers"><div class="shell"><div class="developers"><div><p class="kicker">Built by students</p><h2>Meet the developers behind MediScan.</h2><p class="developers-copy">A student-built screening tool from the CSE (AIE) team at Amrita School of Computing, Amrita Vishwa Vidyapeetham, Bengaluru.</p></div><div class="team-grid"><article class="person"><span class="person-mark">BM</span><h3>Basare Mallikarjun</h3><p>BL.SC.U4AIE25026</p></article><article class="person"><span class="person-mark">AP</span><h3>Ashish Bijju Pillai</h3><p>BL.SC.U4AIE25004</p></article><article class="person"><span class="person-mark">TL</span><h3>T. Lekhana</h3><p>Development team</p></article></div></div></div></section>
+
+    <section class="shell cta"><p class="kicker">Ready when you are</p><h2>Make the next medicine check a little clearer.</h2><p>Open MediScan and scan a pack, upload a photo, or type the batch number yourself.</p><a class="button primary" href="./">Open MediScan</a></section>
+  </main>
+  <footer class="shell"><span>© MediScan AI · Screening support, not a lab test.</span><span><a href="./">Open app</a> · <a href="#features">Features</a></span></footer>
+</body>
+</html>

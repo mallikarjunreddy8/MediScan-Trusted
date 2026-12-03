@@ -1,0 +1,39 @@
+found 2224 labelled photos (0 skipped: unlabelled or unreadable)
+508 distinct packs after merging 1716 near-duplicate photos
+  train:  1438 photos  (Counter({'genuine': 918, 'counterfeit': 520}))
+  val  :   335 photos  (Counter({'genuine': 211, 'counterfeit': 124}))
+  test :   451 photos  (Counter({'genuine': 286, 'counterfeit': 165}))
+Downloading: "https://download.pytorch.org/models/mobilenet_v3_large-5c1a4163.pth" to C:\Users\basar/.cache\torch\hub\checkpoints\mobilenet_v3_large-5c1a4163.pth
+  0%|          | 0.00/21.1M [00:00<?, ?B/s]  4%|▎         | 768k/21.1M [00:00<00:04, 5.24MB/s]  7%|▋         | 1.50M/21.1M [00:00<00:03, 6.06MB/s] 10%|█         | 2.12M/21.1M [00:00<00:03, 5.21MB/s] 14%|█▎        | 2.88M/21.1M [00:00<00:03, 5.19MB/s] 19%|█▉        | 4.00M/21.1M [00:00<00:02, 6.99MB/s] 23%|██▎       | 4.75M/21.1M [00:01<00:04, 3.63MB/s] 27%|██▋       | 5.75M/21.1M [00:01<00:03, 4.77MB/s] 32%|███▏      | 6.75M/21.1M [00:01<00:02, 5.84MB/s] 36%|███▌      | 7.62M/21.1M [00:01<00:02, 5.82MB/s] 40%|████      | 8.50M/21.1M [00:01<00:02, 6.43MB/s] 44%|████▍     | 9.25M/21.1M [00:01<00:02, 5.39MB/s] 49%|████▊     | 10.2M/21.1M [00:01<00:01, 6.37MB/s] 52%|█████▏    | 11.0M/21.1M [00:02<00:01, 6.31MB/s] 57%|█████▋    | 12.0M/21.1M [00:02<00:01, 4.98MB/s] 60%|█████▉    | 12.6M/21.1M [00:02<00:01, 4.49MB/s] 62%|██████▏   | 13.1M/21.1M [00:02<00:01, 4.44MB/s] 65%|██████▍   | 13.6M/21.1M [00:02<00:02, 3.51MB/s] 68%|██████▊   | 14.2M/21.1M [00:03<00:01, 4.05MB/s] 70%|███████   | 14.9M/21.1M [00:03<00:01, 4.54MB/s] 73%|███████▎  | 15.5M/21.1M [00:03<00:01, 4.98MB/s] 78%|███████▊  | 16.5M/21.1M [00:03<00:00, 6.21MB/s] 83%|████████▎ | 17.5M/21.1M [00:03<00:00, 7.13MB/s] 88%|████████▊ | 18.6M/21.1M [00:03<00:00, 8.16MB/s] 92%|█████████▏| 19.5M/21.1M [00:03<00:00, 8.35MB/s] 98%|█████████▊| 20.6M/21.1M [00:03<00:00, 8.80MB/s]100%|██████████| 21.1M/21.1M [00:03<00:00, 5.74MB/s]
+epoch  1/12 loss 0.235 val balanced acc 0.898 (100s)
+epoch  2/12 loss 0.163 val balanced acc 0.906 (93s)
+epoch  3/12 loss 0.153 val balanced acc 0.962 (90s)
+epoch  4/12 loss 0.139 val balanced acc 0.972 (90s)
+epoch  5/12 loss 0.135 val balanced acc 0.962 (86s)
+epoch  6/12 loss 0.132 val balanced acc 0.962 (87s)
+epoch  7/12 loss 0.132 val balanced acc 0.962 (86s)
+epoch  8/12 loss 0.131 val balanced acc 0.962 (86s)
+epoch  9/12 loss 0.131 val balanced acc 0.962 (108s)
+epoch 10/12 loss 0.132 val balanced acc 0.962 (85s)
+epoch 11/12 loss 0.130 val balanced acc 0.962 (92s)
+epoch 12/12 loss 0.130 val balanced acc 0.962 (88s)
+
+TEST (never seen in training): {
+ "n": 451,
+ "accuracy": 0.9866962305986696,
+ "counterfeit_recall": 0.9636363636363636,
+ "counterfeit_precision": 1.0,
+ "genuine_recall": 1.0,
+ "confusion": {
+  "genuine->genuine": 286,
+  "genuine->counterfeit": 0,
+  "counterfeit->genuine": 6,
+  "counterfeit->counterfeit": 159
+ },
+ "auc": 0.9996185632549269
+}
+with thresholds genuine<0.09 / counterfeit>=0.09: 0% of test photos 'uncertain'
+C:\Users\basar\OneDrive\Desktop\gravity\claude med\MediScan-AI\training\train_classifier.py:219: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(m, torch.randn(1, 3, SIZE, SIZE), MODEL_DIR / "packaging.onnx", input_names=["image"],
+
+saved C:\Users\basar\OneDrive\Desktop\gravity\claude med\MediScan-AI\app\model\packaging.onnx and report.json

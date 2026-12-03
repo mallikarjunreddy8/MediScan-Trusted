@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediScan Tests</title>
+<script src="js/engine.js?v=10"></script>
+<style>
+  body { font: 14px/1.5 ui-monospace, Consolas, monospace; margin: 16px; background: #fff; color: #111; }
+  .ok { color: #16a34a; } .bad { color: #dc2626; font-weight: 700; } #summary { font-size: 16px; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>MediScan engine tests</h1>
+<div id="summary">Running…</div>
+<ol id="out"></ol>
+<script>
+const TODAY = new Date(2026, 10, 17);
+const results = [];
+const test = (name, fn) => { try { fn(); results.push([name, true]); } catch (e) { results.push([name, false, e.message]); } };
+const eq = (a, b, m = "") => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); };
+const decide = (ev, idx) => MSEngine.decide(ev, idx, TODAY);
+const row = (r, id) => r.rows.find((x) => x.id === id);
+const GOOD_AI = { pFake: 0.05, genuineThr: 0.3, fakeThr: 0.8 }, FAKE_AI = { pFake: 0.95, genuineThr: 0.3, fakeThr: 0.8 };
+
+fetch("data/alerts.json").then((r) => r.json()).then((data) => {
+  const idx = MSEngine.indexAlerts(data);
+
+  // ---------- official records (real CDSCO data) ----------
+  test("real data loaded: fake and substandard batches present", () => { eq(data.counts.fake > 20, true); eq(data.counts.substandard > 1000, true); });
+  test("REAL fake: Sporlac-DS batch BDS25003 (CDSCO Sep 2026) -> Fake", () => {
+    const r = decide({ text: "Sporlac-DS Lactic Acid Bacillus Tablets B.No. BDS25003 EXP. 01/2027", ai: GOOD_AI }, idx);
+    eq(r.category, "fake"); eq(row(r, "records").key, "rec.fake");
+  });
+  test("REAL substandard: Alzomac-0.5 batch 60098 (CDSCO Sep 2026) -> Substandard", () => {
+    const r = decide({ text: "Alzomac-0.5 Alprazolam Tablets IP 0.5 mg B.No. 60098 MFG 02/2026 EXP 01/2028", ai: GOOD_AI }, idx);
+    eq(r.category, "substandard");
+  });
+  test("fake listing wins even when the packaging AI says genuine", () => eq(decide({ text: "Sporlac DS B.No. BDS25003", ai: GOOD_AI }, idx).category, "fake"));
+  test("OCR noise in batch (BDS25OO3) still matches", () => eq(decide({ text: "Sporlac DS B.No. BDS25OO3", ai: GOOD_AI }, idx).category, "fake"));
+  test("same batch number but a different medicine -> only 'possible', never 'fake'", () => {
+    const r = decide({ text: "Zyxor Tablets B.No. BDS25003 EXP 01/2027", ai: GOOD_AI }, idx);
+    eq(r.category, "suspicious"); eq(row(r, "records").key, "rec.possible");
+  });
+  test("typed batch only (no photo), listed fake -> Fake", () => eq(decide({ typed: { batch: "BDS25003", name: "Sporlac" } }, idx).category, "fake"));
+  test("typed batch only (not listed, valid expiry) -> 'Likely genuine', never full 'Genuine'", () => {
+    eq(decide({ typed: { batch: "ZZQ88123", exp: "05/2028" } }, idx).category, "likely");
+  });
+
+  // ---------- with or without QR ----------
+  const PACK = "Paracetamol Tablets IP 650 mg B.No. ZZQ88123 MFG. 03/2026 EXP. 02/2028 Mfg. Lic. No. MB/07/123 Manufactured by: Sample Pharma Pvt. Ltd.";
+  test("no QR code: not penalised, complete pack -> Genuine", () => {
+    const r = decide({ text: PACK, codes: [] }, idx); eq(r.category, "genuine"); eq(r.confidence >= 70, true); eq(row(r, "code"), undefined);
+  });
+  test("licence number with dots read (Mg.Lic.No.:28.15181)", () => eq(MSEngine.readLabel("Mg.Lic.No.:28.15181").licence, "28.15181"));
+  test("batch misread 0 as 8 (CCV-A82) still matches a listed CCV-A02", () => {
+    const idx2 = MSEngine.indexAlerts({ alerts: [{ key: "CCVA02", type: "fake", brand: "Calcium D3", product: "Calcium And Vitamin D3 Tablets" }] });
+    eq(MSEngine.lookupBatch(idx2, "CCV-A82", new Set(["CALCIUM"])).strength, "confirmed");
+  });
+  test("QR matches print -> Genuine", () => eq(decide({ text: PACK, codes: ["(01)08901234567890(17)280228(10)ZZQ88123"], ai: GOOD_AI }, idx).category, "genuine"));
+  test("QR batch contradicts print -> Fake", () => eq(decide({ text: PACK, codes: ["(01)08901234567890(17)280228(10)ZZQ99999"], ai: GOOD_AI }, idx).category, "fake"));
+  test("text-style Indian QR (Batch No: …) parsed", () => eq(MSEngine.parseCode("Brand: X\nBatch No: ZZQ88123\nExp: 02/2028").batch, "ZZQ88123"));
+  test("batch read only from the QR (OCR missed it) still checked against records", () => {
+    eq(decide({ text: "Sporlac DS Lactic Acid Bacillus", codes: ["(01)08901234567890(17)270101(10)BDS25003"], ai: GOOD_AI }, idx).category, "fake");
+  });
+
+  // ---------- user's real strip: Calcium + D3, Cyano Pharma, B.No. CCV-A02, Telangana govt supply ----------
+  const STRIP_OCR = "Telangana Govérpment Supply Not fox Sale Calcium And Vitamin D3 Tablets IP Cyano Pharma (P) Ltd EXP.09/2027";
+  test("real strip: expiry read, govt-supply flagged, asks for batch", () => {
+    const r = decide({ text: STRIP_OCR }, idx);
+    eq(r.exp, "Sep 2027"); eq(!!row(r, "supply"), true); eq(row(r, "records").key, "rec.noBatch");
+  });
+  test("real strip + typed batch CCV-A02 -> not on alert lists, at least 'Likely genuine'", () => {
+    const r = decide({ text: STRIP_OCR, typed: { batch: "CCV-A02" } }, idx);
+    eq(["likely", "genuine"].includes(r.category), true); eq(row(r, "records").key, "rec.clear");
+  });
+  test("real strip as PaddleOCR read it (MFD misread 04/2028) -> manual review, never 'Fake'", () => {
+    const r = decide({ text: "B.No.CCV-A82\nMFD.04/2028EXP.09/2027\nTelangana Govexpment Supply\nMfgLic.No.:2815181\nCyano Pharmz(P)Ltd." }, idx);
+    eq(r.category, "uncertain"); eq(r.needsReview, true); eq(row(r, "expiry").key, "exp.futureMfg"); eq(r.category === "fake", false);
+  });
+  test("real strip, dates read correctly -> Genuine", () => {
+    const r = decide({ text: "B.No.CCV-A82\nMFD.04/2026 EXP.09/2027\nTelangana Govexpment Supply\nMfgLic.No.:2815181\nCyano Pharmz(P)Ltd." }, idx);
+    eq(r.category, "genuine"); eq(r.batch, "CCV-A82");
+  });
+  test("ordinary retail pack is not flagged as govt supply", () => eq(!!row(decide({ text: PACK }, idx), "supply"), false));
+  test("dietary supplement is labelled and never treated as a medicine claim", () => {
+    const r = decide({ text: PACK + " DIETARY SUPPLEMENT NOT FOR MEDICINAL USE FSSAI" }, idx);
+    eq(row(r, "productType").key, "type.supplement");
+  });
+
+  // ---------- dates & AI ----------
+  test("expired -> Expired", () => {
+    const expiredPack = PACK.replace("MFG. 03/2026", "MFG. 03/2025").replace("EXP. 02/2028", "EXP. 02/2026");
+    eq(decide({ text: expiredPack, ai: GOOD_AI }, idx).category, "expired");
+  });
+  test("manufacturing date in the future (from a photo) -> flagged 'Check the date', not Fake", () => {
+    const r = decide({ text: PACK.replace("03/2026", "05/2027") }, idx); eq(row(r, "expiry").key, "exp.futureMfg"); eq(r.category === "fake", false);
+  });
+  test("packaging AI confident counterfeit -> Suspicious", () => eq(decide({ text: PACK, ai: FAKE_AI }, idx).category, "suspicious"));
+  test("unreadable photo, AI unsure -> Not sure yet", () => eq(decide({ text: "", ai: { pFake: 0.5, genuineThr: 0.3, fakeThr: 0.8 } }, idx).category, "uncertain"));
+  test("no official data available (offline) -> still works, records 'not checked'", () => {
+    const r = decide({ text: PACK, ai: GOOD_AI }, null); eq(r.category, "uncertain"); eq(row(r, "records").key, "rec.offline");
+  });
+
+  const pass = results.filter((r) => r[1]).length, s = document.getElementById("summary");
+  s.textContent = `${pass} / ${results.length} passed`; s.className = pass === results.length ? "ok" : "bad";
+  document.getElementById("out").innerHTML = results.map(([n, ok, e]) => `<li class="${ok ? "ok" : "bad"}">${ok ? "PASS" : "FAIL"} ${n}${e ? " — " + e : ""}</li>`).join("");
+});
+</script>
+</body>
+</html>

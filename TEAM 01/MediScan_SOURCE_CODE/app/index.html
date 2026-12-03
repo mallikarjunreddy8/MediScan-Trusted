@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1e3f">
+<meta name="description" content="Offline-first medicine pack screening with local OCR, public safety alerts and clear evidence.">
+<title>MediScan Trusted</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+/* Home: deep-navy gradient hero with one glowing scan button. Result: full-bleed verdict banner coloured by the answer,
+   a confidence ring, then evidence tiles. Colour is reserved for meaning: green = genuine, red = problem, amber = caution. */
+:root {
+  --navy: #0b1e3f; --navy2: #12336b; --sky: #4cc3ff; --mint: #33e1a5;
+  --bg: #f3f6fb; --card: #ffffff; --ink: #0d1b2e; --soft: #5b6b82; --line: #e3e9f2;
+  --good: #12b76a; --good2: #0e9f5c; --bad: #f04438; --bad2: #c8261b; --warn: #f79009; --warn2: #d97706; --neutral: #64748b; --neutral2: #475569;
+  --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root { --bg: #0a1220; --card: #111c2e; --ink: #eaf1fb; --soft: #9badc6; --line: #1f2d44; color-scheme: dark } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; border-radius: 14px; }
+.wrap { max-width: 520px; margin: 0 auto; }
+
+/* ---------- Home ---------- */
+#home { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; color: #fff;
+  background: radial-gradient(120% 70% at 50% 0%, #1b4d9a 0%, var(--navy2) 35%, var(--navy) 75%); }
+#home .wrap { flex: 1; width: 100%; display: flex; flex-direction: column;
+  padding: max(22px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left)); }
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.top-actions { display:flex; align-items:center; gap:7px; }
+.top-update { width:38px; height:38px; display:grid; place-items:center; border-radius:13px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16); color:var(--mint); }
+.top-update svg { width:20px; height:20px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -.01em; }
+.brand svg { width: 32px; height: 32px; }
+.connection { display:inline-flex; align-items:center; gap:7px; padding:7px 10px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16); color:#dce9fa; font-size:12px; font-weight:700; }
+.connection::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--mint); box-shadow:0 0 0 3px rgba(51,225,165,.14); }
+.connection.offline::before { background:#fdb022; box-shadow:0 0 0 3px rgba(253,176,34,.14); }
+.hero { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: stretch; text-align: left; gap: 18px; padding: 34px 0 22px; }
+.hero > .eyebrow { align-self:flex-start; }
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mint); background: rgba(51,225,165,.12); padding: 6px 12px; border-radius: 999px; }
+h1 { font-size: clamp(32px, 8.6vw, 44px); line-height: 1.06; letter-spacing: -.035em; margin: 0; font-weight: 800; text-wrap: balance; }
+h1 span { background: linear-gradient(90deg, var(--sky), var(--mint)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lead { color: #c4d4ec; margin: -6px 0 4px; font-size: 17px; max-width: 34ch; }
+.scan { width:100%; min-height:82px; border-radius:24px; display:flex; align-items:center; justify-content:center; gap:12px;
+  color: var(--navy); font-weight: 800; font-size: 20px; background: linear-gradient(145deg, #ffffff, #dff3ff);
+  box-shadow: 0 18px 42px rgba(0,0,0,.28); transition: transform .15s ease; }
+.scan:active { transform: scale(.95); }
+.scan svg { width: 32px; height: 32px; color: var(--navy2); }
+.alt { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:2px; }
+.pill { min-height:66px; display:flex; align-items:center; justify-content:flex-start; gap:10px; padding:12px 13px; border-radius:18px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18);
+  color: #fff; font-weight: 650; font-size: 14px; text-align:left; backdrop-filter: blur(6px); }
+.pill svg { width: 18px; height: 18px; }
+.pill.trust { background: rgba(51,225,165,.16); border-color: rgba(51,225,165,.38); }
+.more-checks { border: 1px solid rgba(255,255,255,.16); border-radius: 16px; background: rgba(255,255,255,.06); }
+.more-checks summary { cursor: pointer; padding: 11px 14px; color: #c4d4ec; font-size: 13px; font-weight: 750; list-style-position: inside; }
+.advanced-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 10px 10px; }
+.advanced-grid .pill { min-height: 54px; font-size: 12px; }
+.advanced-note { grid-column: 1 / -1; margin: 0; color: #b9cbe5; font-size: 12px; line-height: 1.4; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 12px 8px; text-align: center; }
+.stat b { display: block; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: #a9bddb; }
+.developer-dialog { width:min(90vw,380px); padding:0; border:1px solid rgba(255,255,255,.15); border-radius:24px; color:#fff; background:#102d58; box-shadow:0 25px 80px rgba(0,0,0,.5); }
+.developer-dialog::backdrop { background:rgba(2,12,30,.72); backdrop-filter:blur(3px); }
+.developer-content { padding:24px; display:grid; gap:12px; }
+.developer-content h2,.developer-content p { margin:0; }
+.developer-content p { color:#c4d4ec; line-height:1.5; }
+.developer-list { display:grid; gap:9px; margin:2px 0; padding:0; list-style:none; }
+.developer-list li { display:grid; grid-template-columns:38px 1fr auto; align-items:center; gap:10px; padding:9px 11px; border-radius:13px; background:rgba(255,255,255,.07); color:#eef6ff; }
+.developer-avatar { width:38px; height:38px; display:grid; place-items:center; border-radius:50%; background:linear-gradient(145deg,var(--sky),var(--mint)); color:var(--navy); font-size:12px; font-weight:900; }
+.developer-list span { color:var(--mint); font-weight:800; white-space:nowrap; }
+.developer-content .btn { margin-top:6px; }
+.safety-note { margin:0; color:#a9bddb; text-align:center; font-size:11px; line-height:1.4; }
+@media (max-width:370px) { .alt { grid-template-columns:1fr; } .hero { padding-top:24px; } }
+
+/* ---------- Camera ---------- */
+.camera { position: fixed; inset: 0; background: #000; z-index: 20; }
+.camera video { width: 100%; height: 100%; object-fit: cover; }
+.cam-frame { position: absolute; left: 50%; top: 44%; width: min(84vw, 400px); aspect-ratio: 4/3; transform: translate(-50%, -50%); border-radius: 28px;
+  box-shadow: 0 0 0 100vmax rgba(5,12,25,.55); }
+.cam-frame::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 3px; background: linear-gradient(135deg, var(--sky), var(--mint));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.cam-hint { position: absolute; left: 0; right: 0; top: calc(44% + min(32vw, 150px) + 24px); text-align: center; color: #fff; font-weight: 600; padding: 0 24px; }
+.cam-top { position: absolute; top: max(16px, env(safe-area-inset-top)); left: 16px; right: 16px; display: flex; justify-content: space-between; }
+.cam-bottom { position: absolute; bottom: max(30px, env(safe-area-inset-bottom)); left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 40px; }
+.round { width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff; display: grid; place-items: center; backdrop-filter: blur(8px); }
+.round svg { width: 22px; height: 22px; }
+.shutter { width: 80px; height: 80px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 6px rgba(255,255,255,.3); }
+.shutter:active { transform: scale(.93); }
+
+/* ---------- Checking ---------- */
+#checking { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: radial-gradient(120% 70% at 50% 0%, #1b4d9a 0%, var(--navy2) 35%, var(--navy) 75%); color: #fff; padding: 24px; }
+.check-box { display: grid; justify-items: center; gap: 30px; }
+.scanframe { position: relative; width: 200px; height: 200px; border-radius: 30px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.45); background: #0003; }
+.scanframe img { width: 100%; height: 100%; object-fit: cover; }
+.scanframe::after { content: ""; position: absolute; left: 0; right: 0; height: 36%; top: -36%;
+  background: linear-gradient(180deg, transparent, rgba(76,195,255,.55), transparent); animation: sweep 1.6s ease-in-out infinite; }
+@keyframes sweep { to { top: 100%; } }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; min-width: 260px; }
+.steps li { display: flex; align-items: center; gap: 12px; color: #8fa6c7; font-weight: 600; transition: color .3s; }
+.steps li::before { content: ""; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #2c4a7a; flex: none; box-sizing: border-box; }
+.steps li.active { color: #fff; }
+.steps li.active::before { border-color: var(--sky); border-right-color: transparent; animation: spin .8s linear infinite; }
+.steps li.done { color: #fff; }
+.steps li.done::before { border: 0; background: var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b1e3f' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/14px no-repeat; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Result ---------- */
+#result { min-height: 100vh; padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+.banner { color: #fff; padding: max(16px, env(safe-area-inset-top)) 22px 56px; border-radius: 0 0 38px 38px; box-shadow:0 18px 45px -30px rgba(5,20,45,.7); }
+.banner.good { background: linear-gradient(160deg, #19c27a, var(--good2) 55%, #08724a); }
+.banner.bad { background: linear-gradient(160deg, #ff6a5c, var(--bad) 50%, var(--bad2)); }
+.banner.warn { background: linear-gradient(160deg, #ffb340, var(--warn) 50%, var(--warn2)); }
+.banner.neutral { background: linear-gradient(160deg, #7b8aa1, var(--neutral) 50%, var(--neutral2)); }
+.back { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #fff; opacity: .9; padding: 4px 0; }
+.back svg { width: 20px; height: 20px; }
+.verdict { display: grid; justify-items: center; text-align: center; gap: 7px; margin-top: 6px; }
+.ring { position: relative; width: 112px; height: 112px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .mid { position: absolute; inset: 0; display: grid; place-items: center; }
+.ring .mid svg { width: 46px; height: 46px; transform: none; }
+.verdict h2 { margin: 5px 0 0; font-size: 31px; line-height: 1.08; letter-spacing: -.03em; font-weight: 850; max-width:18ch; }
+.verdict p { margin: 0; opacity: .95; max-width: 32ch; font-weight: 500; }
+.verdict .conf { font-size: 12px; font-weight: 800; background: rgba(255,255,255,.18); padding: 5px 11px; border-radius: 999px; text-transform:uppercase; letter-spacing:.035em; }
+.body { padding: 0 18px; margin-top: -40px; display: grid; gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 12px 34px -22px rgba(13,27,46,.5); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; padding: 18px 20px; gap: 6px 14px; position:relative; overflow:hidden; }
+.facts::before { content:""; position:absolute; inset:0 auto 0 0; width:5px; background:linear-gradient(var(--sky),var(--mint)); }
+.facts span { font-size: 12px; font-weight: 700; color: var(--soft); text-transform: uppercase; letter-spacing: .06em; }
+.facts b { display: block; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.result-action { padding:16px 18px; display:grid; grid-template-columns:42px 1fr; gap:12px; align-items:start; }
+.result-action .action-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:14px; }
+.result-action .action-icon svg { width:23px; height:23px; }
+.result-action h3,.result-action p { margin:0; }
+.result-action h3 { font-size:17px; line-height:1.25; }
+.result-action p { color:var(--soft); margin-top:4px; font-size:13px; line-height:1.45; }
+.result-action.good .action-icon { background:#e3f8ee; color:var(--good2); }
+.result-action.bad .action-icon { background:#feeceb; color:var(--bad2); }
+.result-action.warn .action-icon { background:#fff3e0; color:var(--warn2); }
+.result-action.neutral .action-icon { background:#eef2f7; color:var(--neutral2); }
+.section-label { margin:4px 2px -3px; font-size:13px; color:var(--soft); text-transform:uppercase; letter-spacing:.08em; font-weight:850; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px; display: grid; grid-template-columns:38px 1fr; gap: 3px 10px; align-content: start; min-width: 0; }
+.tile .ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; }
+.tile .ic svg { width: 19px; height: 19px; }
+.tile.good .ic { background: #e3f8ee; color: var(--good2); } .tile.bad .ic { background: #feeceb; color: var(--bad2); }
+.tile.warn .ic { background: #fff3e0; color: var(--warn2); } .tile.neutral .ic { background: #eef2f7; color: var(--neutral2); }
+@media (prefers-color-scheme: dark) { .tile.good .ic { background: #0f3324; } .tile.bad .ic { background: #3a1513; } .tile.warn .ic { background: #3a2610; } .tile.neutral .ic { background: #1c2a3f; } }
+.tile .t { font-size: 12px; font-weight: 700; color: var(--soft); align-self:end; }
+.tile .v { grid-column:2; font-weight: 850; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.more { justify-self: center; color: var(--soft); font-weight: 700; font-size: 14px; padding: 6px 12px; }
+.details { padding: 4px 18px; font-size: 14px; color: var(--soft); }
+.details p { margin: 12px 0; } .details b { color: var(--ink); }
+.details pre { white-space: pre-wrap; font: 12px/1.4 ui-monospace, Consolas, monospace; background: var(--bg); padding: 10px; border-radius: 10px; max-height: 200px; overflow: auto; }
+.actions { display: grid; gap: 10px; margin-top: 4px; }
+.btn { height: 58px; border-radius: 18px; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.btn.primary { background: linear-gradient(135deg, var(--navy2), var(--navy)); color: #fff; box-shadow: 0 12px 28px -12px rgba(11,30,63,.7); }
+.btn.ghost { background: var(--card); border: 1px solid var(--line); }
+.fix { padding: 14px; display: grid; gap: 12px; }
+.fix img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 14px; background: var(--bg); }
+.fix label { font-weight: 700; font-size: 15px; }
+.fix-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.fix-row input { flex: 1 1 130px; min-width: 0; height: 54px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); padding: 0 14px; font-size: 17px; font-weight: 700; letter-spacing: .02em; }
+.fix-row .btn { height: 54px; padding: 0 22px; flex: 0 0 auto; }
+.alternatives { padding: 19px; display: grid; gap: 13px; }
+.alternatives h3 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
+.alternatives h3::before { content:"↔"; display:inline-grid; place-items:center; width:32px; height:32px; margin-right:9px; border-radius:10px; background:#e4efff; color:#123969; font-size:17px; vertical-align:middle; }
+.alternatives > p { margin: 0; color: var(--soft); font-size: 14px; }
+.alt-search { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.alt-search textarea { min-height: 76px; resize: vertical; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); padding: 12px 14px; font: 600 14px/1.4 var(--font); color: var(--ink); }
+.alt-search .btn { height: auto; min-height: 54px; padding: 0 18px; }
+.alt-meta { color: var(--soft); font-size: 12px; }
+.alt-list { display: grid; gap: 9px; }
+.alt-item { border: 1px solid var(--line); background: var(--bg); border-radius: 15px; padding: 13px; display: grid; gap: 7px; }
+.alt-item strong { font-size: 14px; line-height: 1.35; }
+.alt-item .line { display: flex; flex-wrap: wrap; gap: 7px 12px; color: var(--soft); font-size: 12px; }
+.match { justify-self: start; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 800; }
+.match.exact, .match.same { color: #08724a; background: #e3f8ee; }
+.match.compare { color: #9a5a00; background: #fff3e0; }
+.alt-warning { border-left: 3px solid var(--warn); padding-left: 10px; font-size: 12px !important; }
+.alt-links { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; font-weight: 700; }
+.alt-links a { color: var(--navy2); }
+@media (max-width: 430px) { .alt-search { grid-template-columns: 1fr; } .alt-search .btn { height: 52px; } }
+@media (max-width: 370px) { .tiles { grid-template-columns:1fr; } }
+
+/* ---------- Sheet & toast ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(5,12,25,.55); z-index: 30; display: flex; align-items: flex-end; justify-content: center; backdrop-filter: blur(3px); }
+.sheet { width: 100%; max-width: 520px; background: var(--card); color: var(--ink); border-radius: 28px 28px 0 0; padding: 24px 20px max(22px, env(safe-area-inset-bottom)); display: grid; gap: 14px; animation: up .25s ease; }
+@keyframes up { from { transform: translateY(30px); opacity: 0; } }
+.sheet h3 { margin: 0; font-size: 21px; letter-spacing: -.01em; }
+.field { display: grid; gap: 6px; font-size: 14px; font-weight: 700; color: var(--soft); }
+.field input { height: 54px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); padding: 0 14px; font-size: 17px; color: var(--ink); font-weight: 700; letter-spacing: .02em; }
+.field textarea, .field select { width: 100%; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); padding: 12px 14px; color: var(--ink); font: 600 14px/1.45 var(--font); }
+.field textarea { min-height: 104px; resize: vertical; overflow-wrap: anywhere; }
+.field select { height: 52px; }
+.expiry-row { display: flex; min-width: 0; }
+.expiry-row input { flex: 1; min-width: 0; }
+button.slash-key { min-width: 48px; min-height: 48px; border-radius: 12px; background: #e4efff; color: #123969; font-size: 23px; }
+#fixExp[hidden] + button { display: none; }
+.demo-note { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff3e0; color: #7a4700; font-size: 12px; font-weight: 600; }
+.sample-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.sample { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 7px 10px; font-size: 12px; font-weight: 800; }
+.auth-result { border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 8px; }
+.auth-result.good { border-color: #65d6a2; background: #eafaf2; color: #075c3b; }
+.auth-result.warn { border-color: #fac46b; background: #fff7e8; color: #7a4700; }
+.auth-result.bad { border-color: #f29a93; background: #fff0ef; color: #8f1d15; }
+.auth-result.neutral { background: var(--bg); }
+.auth-result h4, .auth-result p { margin: 0; }
+.auth-result dl { margin: 3px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 12px; }
+.auth-result dt { font-weight: 800; }.auth-result dd { margin: 0; overflow-wrap: anywhere; }
+.compare-files { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.compare-file { min-height: 122px; border: 2px dashed var(--line); border-radius: 16px; display: grid; place-items: center; align-content: center; gap: 6px; padding: 10px; text-align: center; color: var(--soft); font-size: 12px; font-weight: 700; overflow: hidden; }
+.compare-file img { width: 100%; height: 92px; object-fit: contain; border-radius: 10px; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sides figure { margin: 0; height: 132px; border-radius: 16px; overflow: hidden; position: relative; background: var(--bg); display: grid; place-items: center; }
+.sides img { width: 100%; height: 100%; object-fit: cover; }
+.sides figure.todo { border: 2px dashed var(--line); color: var(--soft); }
+.sides figure.todo svg { width: 38px; height: 38px; }
+.sides figcaption { position: absolute; left: 8px; bottom: 8px; background: rgba(5,12,25,.72); color: #fff; font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 99px; }
+.side-note { margin: 0; color: var(--soft); font-size: 14px; line-height: 1.45; } .side-note b { color: var(--ink); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 14px;
+  font-weight: 700; font-size: 14px; z-index: 40; max-width: calc(100vw - 32px); text-align: center; }
+@media (max-width: 360px) { .tiles { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- Home -->
+<main id="home">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cc3ff"/><stop offset="1" stop-color="#33e1a5"/></linearGradient></defs><rect width="32" height="32" rx="10" fill="url(#g)"/><path d="M16 7l8 3v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10v-6z" fill="#0b1e3f"/><path d="M12.5 16.2l2.4 2.4 4.6-5" fill="none" stroke="#33e1a5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        MediScan <span style="color:var(--mint)">Trusted</span>
+      </div>
+      <div class="top-actions">
+        <button class="top-update" id="updateBtn" type="button" hidden aria-label="Git and app updates" title="Git / Update"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></button>
+        <button class="top-update" id="developersBtn" type="button" aria-label="Development team" title="Developers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20c0-4 2.5-6 6-6s6 2 6 6"/><path d="M15 15c3 0 5 1.8 5 5"/></svg></button>
+        <span class="connection" id="connectionBadge"><span id="connectionText">Offline-ready</span></span>
+      </div>
+    </div>
+    <div class="hero">
+      <span class="eyebrow">Private • no sign-up</span>
+      <h1>Check your <span>medicine pack</span></h1>
+      <p class="lead">Take clear front and back photos. MediScan reads the label and explains the available safety evidence.</p>
+      <button class="scan" id="scanBtn" aria-label="Scan medicine">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg>
+        Scan medicine
+      </button>
+      <div class="alt">
+        <label class="pill" for="upload" tabindex="0" role="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Upload photo</label>
+        <button class="pill" id="typeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/></svg>Enter batch no.</button>
+      </div>
+      <details class="more-checks">
+        <summary>QR and packaging checks (optional)</summary>
+        <div class="advanced-grid">
+          <p class="advanced-note">Use signed-QR scanning when the manufacturer provides a verification QR. Use packaging comparison when you have a trusted reference pack photo.</p>
+          <button class="pill trust" id="authBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-5"/></svg>Scan signed QR</button>
+          <button class="pill" id="packageBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9h8M8 13h5M17 15l3 3M20 15l-3 3"/></svg>Compare with reference</button>
+        </div>
+      </details>
+      <input type="file" id="upload" accept="image/*" multiple hidden>
+      <input type="file" id="nativeCam" accept="image/*" capture="environment" hidden>
+    </div>
+    <div class="stats" id="foot">
+      <div class="stat"><b id="statAlerts">6,890</b><span>govt. alerts</span></div>
+      <div class="stat"><b>2,453</b><span>PMBI medicines</span></div>
+      <div class="stat"><b>Local</b><span>OCR &amp; checks</span></div>
+    </div>
+    <p class="safety-note">Screening support only — not proof of authenticity and not medical advice.</p>
+  </div>
+</main>
+
+<dialog class="developer-dialog" id="developerDialog">
+  <div class="developer-content">
+    <h2>MediScan development team</h2>
+    <p>Built as a three-member Fundamentals of AI student project.</p>
+    <ul class="developer-list">
+      <li><div class="developer-avatar" aria-hidden="true">BM</div><strong>Basare Mallikarjun</strong><span>AIE25026</span></li>
+      <li><div class="developer-avatar" aria-hidden="true">AB</div><strong>Ashish Bijju Pillai</strong><span>AIE25004</span></li>
+      <li><div class="developer-avatar" aria-hidden="true">TL</div><strong>T Lekhana</strong><span>AIE25058</span></li>
+    </ul>
+    <p>MediScan combines local OCR, public safety-alert records, signed-QR verification and same-composition catalogue search.</p>
+    <button class="btn primary" id="closeDevelopers" type="button">Close</button>
+  </div>
+</dialog>
+
+<!-- Camera -->
+<div class="camera" id="camera" hidden>
+  <video id="video" playsinline muted></video>
+  <div class="cam-frame"></div>
+  <div class="cam-hint" id="camHint">Fit the strip or box in the frame</div>
+  <div class="cam-top">
+    <button class="round" id="camClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="round" id="torch" aria-label="Torch" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8l-1 6H9zM9 8l1 14h4l1-14"/></svg></button>
+  </div>
+  <div class="cam-bottom">
+    <label class="round" for="upload" aria-label="Upload photo" role="button" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></label>
+    <button class="shutter" id="shutter" aria-label="Take photo"></button>
+    <span style="width:50px"></span>
+  </div>
+</div>
+
+<!-- Checking -->
+<main id="checking" hidden>
+  <div class="check-box">
+    <div class="scanframe"><img id="thumb" alt=""></div>
+    <ol class="steps">
+      <li id="s-read">Reading the label</li>
+      <li id="s-ai">Checking batch, dates &amp; licence</li>
+      <li id="s-rec">Searching government records</li>
+    </ol>
+  </div>
+</main>
+
+<!-- Result -->
+<main id="result" hidden>
+  <header class="banner" id="banner">
+    <div class="wrap">
+      <button class="back" id="backBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</button>
+      <section class="verdict" id="verdict" aria-live="polite"></section>
+    </div>
+  </header>
+  <div class="wrap body">
+    <section class="card facts" id="facts"></section>
+    <section class="card result-action" id="resultAction"></section>
+    <form class="card fix" id="fix" hidden>
+      <img id="fixImg" alt="Your photo, to read the batch number from">
+      <label for="fixBatch" id="fixLabel">Couldn't read the batch number. Type it from the pack:</label>
+      <div class="fix-row">
+        <input id="fixBatch" autocomplete="off" autocapitalize="characters" placeholder="e.g. CCV-A02">
+        <input id="fixExp" inputmode="text" autocomplete="off" aria-label="Expiry month and year" placeholder="Exp MM/YYYY" hidden>
+        <button type="button" class="slash-key" id="fixExpSlash" aria-label="Insert expiry slash">/</button>
+        <button class="btn primary" type="submit">Check</button>
+      </div>
+      <div id="dateChoices" aria-label="Dates read from the photo"></div>
+    </form>
+    <h3 class="section-label">Checks performed</h3>
+    <section class="tiles" id="rows"></section>
+    <section class="card alternatives" id="alternatives">
+      <h3>Same-composition options</h3>
+      <p>Compare the scanned composition with PMBI catalogue products, pack sizes and listed prices.</p>
+      <div class="alt-item" id="useSummary" hidden></div>
+      <div class="alt-search">
+        <textarea id="composition" aria-label="Generic composition" placeholder="Example: Paracetamol 500 mg Tablets"></textarea>
+        <button class="btn primary" id="findAlternatives" type="button">Find options</button>
+      </div>
+      <div class="sample-row" id="alternativeSamples" aria-label="Tested tablet examples">
+        <button class="sample" type="button" data-composition="Paracetamol Tablets IP 500 mg">Paracetamol 500 mg</button>
+        <button class="sample" type="button" data-composition="Ibuprofen Tablets IP 400 mg">Ibuprofen 400 mg</button>
+        <button class="sample" type="button" data-composition="Pantoprazole Gastro Resistant Tablets IP 40 mg">Pantoprazole 40 mg</button>
+        <button class="sample" type="button" data-composition="Dicyclomine Tablets IP 10mg">Dicyclomine 10 mg</button>
+        <button class="sample" type="button" data-composition="Metformin Hydrochloride Tablets IP 500mg">Metformin 500 mg</button>
+        <button class="sample" type="button" data-composition="Amlodipine Tablets IP 5mg">Amlodipine 5 mg</button>
+        <button class="sample" type="button" data-composition="Azithromycin Tablets IP 250 mg">Azithromycin 250 mg</button>
+        <button class="sample" type="button" data-composition="Amoxycillin Capsules IP 500mg">Amoxycillin 500 mg</button>
+      </div>
+      <div class="alt-meta" id="altMeta">Loading the official product catalogue…</div>
+      <div class="alt-list" id="altList" aria-live="polite"></div>
+      <p class="alt-warning"><b>Before switching:</b> compare every active ingredient, strength and dosage form with a pharmacist. Prices are listed PMBI catalogue MRPs; local stock may differ.</p>
+      <div class="alt-links"><a href="https://janaushadhi.gov.in/product-portfolio/product-view-list" target="_blank" rel="noopener">Official PMBI product list</a><a href="https://janaushadhi.gov.in/locate-kendra" target="_blank" rel="noopener">Find a Jan Aushadhi Kendra</a></div>
+    </section>
+    <button class="more" id="moreBtn" aria-expanded="false">Show details</button>
+    <section class="card details" id="details" hidden></section>
+    <div class="actions">
+      <button class="btn primary" id="againBtn">Scan another</button>
+      <button class="btn ghost" id="shareBtn">Share result</button>
+    </div>
+  </div>
+</main>
+
+<!-- Type details -->
+<div class="scrim" id="typeSheet" hidden>
+  <form class="sheet" id="typeForm">
+    <h3>Check by batch number</h3>
+    <label class="field" for="tBatch">Batch no.<input id="tBatch" autocomplete="off" autocapitalize="characters" placeholder="e.g. BDS25003" required></label>
+    <div class="two">
+      <div class="field"><label for="tExp">Expiry</label><div class="expiry-row"><input id="tExp" inputmode="text" autocomplete="off" placeholder="MM/YYYY"><button type="button" class="slash-key" id="tExpSlash" aria-label="Insert expiry slash">/</button></div></div>
+      <label class="field" for="tName">Medicine<input id="tName" autocomplete="off" placeholder="Optional"></label>
+    </div>
+    <button class="btn primary" type="submit">Check</button>
+    <button class="btn ghost" type="button" id="typeCancel">Cancel</button>
+  </form>
+</div>
+
+<!-- Trusted reference packaging comparison -->
+<div class="scrim" id="packageSheet" hidden>
+  <form class="sheet" id="packageForm">
+    <h3>Compare with a trusted reference</h3>
+    <p class="demo-note">Use two photos of the <b>same product and pack design</b>. A visual match supports review but cannot prove the medicine inside is genuine.</p>
+    <div class="compare-files">
+      <label class="compare-file" for="referencePhoto"><img id="referencePreview" alt="" hidden><span>1. Trusted reference photo</span></label>
+      <label class="compare-file" for="candidatePhoto"><img id="candidatePreview" alt="" hidden><span>2. Package being checked</span></label>
+    </div>
+    <input type="file" id="referencePhoto" accept="image/*" hidden>
+    <input type="file" id="candidatePhoto" accept="image/*" hidden>
+    <section class="auth-result neutral" id="packageResult" hidden aria-live="polite"></section>
+    <button class="btn primary" type="submit">Compare package images</button>
+    <button class="more" type="button" id="packageCancel">Close</button>
+  </form>
+</div>
+
+<!-- Signed serial verification demonstration -->
+<div class="scrim" id="authSheet" hidden>
+  <form class="sheet" id="authForm">
+    <h3>Verify a unique signed serial</h3>
+    <p class="demo-note"><b>Classroom demonstration:</b> these fictional serials show how a real manufacturer registry would work. They are not records for marketed medicines.</p>
+    <label class="field" for="authCode">Signed QR contents
+      <textarea id="authCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="MEDISCAN1.…" required></textarea>
+    </label>
+    <label class="field" for="authLocation">Demo scan point
+      <select id="authLocation"><option>Campus Pharmacy</option><option>College Laboratory</option><option>Delhi demo node</option><option>Bengaluru demo node</option></select>
+    </label>
+    <div class="sample-row" aria-label="Demonstration codes">
+      <button class="sample" type="button" data-auth-sample="valid">Valid serial</button>
+      <button class="sample" type="button" data-auth-sample="duplicateRisk">Cloned serial</button>
+      <button class="sample" type="button" data-auth-sample="recalled">Recalled serial</button>
+      <button class="sample" type="button" data-auth-sample="tampered">Altered code</button>
+    </div>
+    <section class="auth-result neutral" id="authResult" hidden aria-live="polite"></section>
+    <button class="btn primary" type="submit">Verify signature &amp; serial</button>
+    <button class="btn ghost" type="button" id="authReset">Reset demonstration history</button>
+    <button class="more" type="button" id="authCancel">Close</button>
+  </form>
+</div>
+
+<!-- Second side -->
+<div class="scrim" id="sideSheet" hidden>
+  <div class="sheet">
+    <h3>Check your pack</h3>
+    <button class="btn primary" type="button" id="sideSkip">Check with this photo</button>
+    <div class="sides">
+      <figure><img id="sideFront" alt="Your front photo"><figcaption>1. Front &#10003;</figcaption></figure>
+      <figure class="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg><figcaption>2. Back</figcaption></figure>
+    </div>
+    <p class="side-note">Photograph the side with the <b>batch no., MFG and EXP</b> dates. Two photos make the check much more accurate.</p>
+    <button class="btn ghost" id="sideCam">Take back photo</button>
+    <label class="btn ghost" for="upload2" role="button" tabindex="0">Upload back photo</label>
+    <input type="file" id="upload2" accept="image/*" hidden>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="js/engine.js?v=13"></script>
+<script src="js/vision.js?v=23"></script>
+<script src="js/alternatives.js?v=1"></script>
+<script src="js/authenticity.js?v=1"></script>
+<script src="js/packaging.js?v=1"></script>
+<script src="js/main.js?v=17"></script>
+<script src="js/auth-ui.js?v=1"></script>
+<script src="js/package-ui.js?v=1"></script>
+<script src="js/offline.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+START HERE - MediScan source for evaluation
+
+1. Extract the entire ZIP. Open the extracted MediScan folder in VS Code using File > Open Folder.
+2. Install Python 3.10 or newer. On Windows double-click 01_RUN_MEDISCAN.cmd, or enter py app.py in the VS Code terminal. The scanner opens in your default browser. Keep the terminal open.
+3. Try Enter batch no. with Sporlac and BDS25003. Read the warning and expand the evidence. Then compare an invented batch such as ZZQ88123.
+4. Read the code in this order:
+   app.py                   Starts localhost and accepts screening requests.
+   web/index.html           Defines the screens used by this launcher.
+   web/js/main.js           Connects scan, upload and manual input to results.
+   web/js/vision.js         Reads package text and codes.
+   web/js/engine.js         Makes the browser screening decision.
+   screening.py             Performs the additional local Python batch/date check.
+   web/data/                Contains the alert, catalogue and synthetic registry snapshots.
+   agents.py, run_demo.py   Provide separate Python demonstrations.
+   simulation/model.py      Defines the Mesa actors and their interactions.
+   android/                 Packages the app/ frontend for Android.
+5. For demonstrations, test URLs and dataset limitations, read 02_README.txt. In this launcher the port is assigned automatically. Use the printed localhost URL in place of localhost:18128 when opening the test pages.

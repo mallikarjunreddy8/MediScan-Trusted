@@ -1,0 +1,105 @@
+{
+ "photos": 2224,
+ "distinct_packs": 508,
+ "near_duplicates_merged": 1716,
+ "split_sizes": {
+  "train": 1438,
+  "val": 335,
+  "test": 451
+ },
+ "history": [
+  {
+   "epoch": 1,
+   "loss": 0.23498394082252438,
+   "val_balanced_acc": 0.8977793915303471
+  },
+  {
+   "epoch": 2,
+   "loss": 0.16348993131613698,
+   "val_balanced_acc": 0.9056336951536462
+  },
+  {
+   "epoch": 3,
+   "loss": 0.15283466322199857,
+   "val_balanced_acc": 0.9620853080568721
+  },
+  {
+   "epoch": 4,
+   "loss": 0.1390340728827743,
+   "val_balanced_acc": 0.971563981042654
+  },
+  {
+   "epoch": 5,
+   "loss": 0.13491342425014777,
+   "val_balanced_acc": 0.9620853080568721
+  },
+  {
+   "epoch": 6,
+   "loss": 0.13162919476897728,
+   "val_balanced_acc": 0.9620853080568721
+  },
+  {
+   "epoch": 7,
+   "loss": 0.13217947691140156,
+   "val_balanced_acc": 0.9620853080568721
+  },
+  {
+   "epoch": 8,
+   "loss": 0.13121126985931264,
+   "val_balanced_acc": 0.9620853080568721
+  },
+  {
+   "epoch": 9,
+   "loss": 0.13077582924604747,
+   "val_balanced_acc": 0.9620853080568721
+  },
+  {
+   "epoch": 10,
+   "loss": 0.13231036645232055,
+   "val_balanced_acc": 0.9620853080568721
+  },
+  {
+   "epoch": 11,
+   "loss": 0.1303916738908712,
+   "val_balanced_acc": 0.9620853080568721
+  },
+  {
+   "epoch": 12,
+   "loss": 0.13007880861304896,
+   "val_balanced_acc": 0.9620853080568721
+  }
+ ],
+ "thresholds": {
+  "genuine": 0.09,
+  "counterfeit": 0.09
+ },
+ "test_at_0.5": {
+  "n": 451,
+  "accuracy": 0.9866962305986696,
+  "counterfeit_recall": 0.9636363636363636,
+  "counterfeit_precision": 1.0,
+  "genuine_recall": 1.0,
+  "confusion": {
+   "genuine->genuine": 286,
+   "genuine->counterfeit": 0,
+   "counterfeit->genuine": 6,
+   "counterfeit->counterfeit": 159
+  },
+  "auc": 0.9996185632549269
+ },
+ "test_confident_only": {
+  "n": 451,
+  "accuracy": 0.9246119733924612,
+  "counterfeit_recall": 1.0,
+  "counterfeit_precision": 0.8291457286432161,
+  "genuine_recall": 0.8811188811188811,
+  "confusion": {
+   "genuine->genuine": 252,
+   "genuine->counterfeit": 34,
+   "counterfeit->genuine": 0,
+   "counterfeit->counterfeit": 165
+  },
+  "auc": 0.9996185632549269
+ },
+ "test_uncertain_share": 0.0
+}

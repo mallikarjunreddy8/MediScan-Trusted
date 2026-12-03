@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>MediScan Packaging Tests</title>
+<style>body{font:16px system-ui;max-width:900px;margin:40px auto;padding:0 20px}.ok{color:#087443}.bad{color:#b42318}li{margin:9px 0}</style>
+<h1>MediScan packaging-reference tests</h1><strong id="summary">Running…</strong><ol id="out"></ol>
+<script src="js/packaging.js"></script>
+<script>
+(async()=>{
+ const make=(bg,mark="#12336b",shift=0)=>{const c=document.createElement("canvas");c.width=320;c.height=200;const x=c.getContext("2d");x.fillStyle=bg;x.fillRect(0,0,320,200);x.fillStyle=mark;x.fillRect(30+shift,35,260,35);x.beginPath();x.arc(90+shift,130,28,0,Math.PI*2);x.fill();return c};
+ const tests=[], test=async(n,f)=>{try{await f();tests.push([n,true])}catch(e){tests.push([n,false,e.message])}}, ok=(v,m)=>{if(!v)throw Error(m)};
+ await test("identical rendering is a strong reference match",async()=>ok((await MSPackaging.compare(make("white"),make("white"))).percent>=99,"score too low"));
+ await test("small camera-style translation remains reviewable",async()=>{const r=await MSPackaging.compare(make("white"),make("white","#12336b",3));ok(r.percent>80,"translation too harsh")});
+ await test("different colour and layout is a mismatch",async()=>ok((await MSPackaging.compare(make("white"),make("#111","#f00",70))).level==="mismatch","not rejected"));
+ await test("result uses similarity language, not fake/genuine",async()=>{const r=await MSPackaging.compare(make("white"),make("#eee"));ok(["similar","review","mismatch"].includes(r.level),"bad level")});
+ const pass=tests.filter(x=>x[1]).length;summary.textContent=`${pass} / ${tests.length} passed`;summary.className=pass===tests.length?"ok":"bad";out.innerHTML=tests.map(([n,o,e])=>`<li class="${o?'ok':'bad'}">${o?'PASS':'FAIL'} ${n}${e?' — '+e:''}</li>`).join("");
+})();
+</script>

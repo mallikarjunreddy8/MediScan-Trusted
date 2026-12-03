@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MediScan Offline OCR Test</title>
+<style>body{font:16px system-ui;padding:24px;max-width:680px;margin:auto}#status{white-space:pre-wrap;padding:16px;border-radius:12px;background:#eef2f7}</style>
+<h1>Offline OCR smoke test</h1>
+<div id="status">Loading bundled OCR engine…</div>
+<script src="js/vision.js"></script>
+<script>
+(async()=>{
+  const out=document.getElementById("status");
+  try {
+    const ocr=await MSVision.paddleOcr();
+    const c=document.createElement("canvas"); c.width=720; c.height=180;
+    const x=c.getContext("2d"); x.fillStyle="white"; x.fillRect(0,0,c.width,c.height);
+    x.fillStyle="black"; x.font="bold 48px sans-serif"; x.fillText("BATCH BDS25003 EXP 01/2027",24,105);
+    const result=await ocr.predict(c);
+    const text=result.flatMap(r=>r.items.map(i=>i.text)).join(" ");
+    out.textContent=/BDS25003|BDS25OO3/i.test(text) ? "PASS — bundled OCR loaded and read the test label\n"+text : "FAIL — OCR loaded but did not read the expected batch\n"+text;
+    out.dataset.result=out.textContent.startsWith("PASS")?"pass":"fail";
+  } catch(error) {
+    out.textContent="FAIL — "+error.message; out.dataset.result="fail";
+  }
+})();
+</script>

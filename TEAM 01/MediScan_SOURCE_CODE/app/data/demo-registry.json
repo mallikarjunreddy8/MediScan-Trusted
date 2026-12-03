@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-11-28T16:57:39.592Z",
+  "dataClass": "synthetic classroom demonstration",
+  "warning": "These fictional records demonstrate the verification mechanism and are not government or manufacturer records.",
+  "issuer": {
+    "id": "mediscan-demo",
+    "name": "MediScan Classroom Demo Issuer",
+    "algorithm": "ECDSA P-256 SHA-256",
+    "publicKey": {
+      "kty": "EC",
+      "x": "9u9CYvO_kJYRLQuH9XNL64xh35TB48E8BU3-rstabHM",
+      "y": "7o3ZouN5Fi7kW-pWIbEkvQ_CZ7SXkwQ3w34rH0pjAyw",
+      "crv": "P-256"
+    }
+  },
+  "products": [
+    {
+      "id": "DMP-PARA500",
+      "brand": "DemoRelief 500",
+      "composition": "Paracetamol Tablets IP 500 mg",
+      "maker": "MediScan Demo Labs",
+      "licence": "DEMO-LIC-001"
+    },
+    {
+      "id": "DMP-CET10",
+      "brand": "DemoAller 10",
+      "composition": "Cetirizine Hydrochloride Tablets IP 10 mg",
+      "maker": "MediScan Demo Labs",
+      "licence": "DEMO-LIC-001"
+    },
+    {
+      "id": "DMP-CALD3",
+      "brand": "DemoCal D3",
+      "composition": "Calcium 500 mg and Vitamin D3 250 IU Tablets",
+      "maker": "Campus Pharma Simulator",
+      "licence": "DEMO-LIC-002"
+    }
+  ],
+  "serials": [
+    {
+      "serial": "MSD-P500-000001",
+      "productId": "DMP-PARA500",
+      "batch": "DMP-P26A",
+      "mfg": "2026-06",
+      "exp": "2028-05",
+      "status": "active",
+      "route": [
+        "MediScan Demo Labs",
+        "North Demo Distributor",
+        "Campus Pharmacy"
+      ],
+      "code": "MEDISCAN1.eyJ2IjoxLCJpc3MiOiJtZWRpc2Nhbi1kZW1vIiwic2VyaWFsIjoiTVNELVA1MDAtMDAwMDAxIiwicHJvZHVjdCI6IkRNUC1QQVJBNTAwIiwiYmF0Y2giOiJETVAtUDI2QSIsIm1mZyI6IjIwMjYtMDYiLCJleHAiOiIyMDI4LTA1In0.e54beHkUETZIjMrbZGzqoXKkPsFWIq1Pgjx7SrUEW7g58VlHfYcIXC2_QGhu-2cS3djcLR8m2UsJlWLAuS5dDA"
+    },
+    {
+      "serial": "MSD-P500-000002",
+      "productId": "DMP-PARA500",
+      "batch": "DMP-P26A",
+      "mfg": "2026-06",
+      "exp": "2028-05",
+      "status": "active",
+      "route": [
+        "MediScan Demo Labs",
+        "North Demo Distributor",
+        "Campus Pharmacy"
+      ],
+      "code": "MEDISCAN1.eyJ2IjoxLCJpc3MiOiJtZWRpc2Nhbi1kZW1vIiwic2VyaWFsIjoiTVNELVA1MDAtMDAwMDAyIiwicHJvZHVjdCI6IkRNUC1QQVJBNTAwIiwiYmF0Y2giOiJETVAtUDI2QSIsIm1mZyI6IjIwMjYtMDYiLCJleHAiOiIyMDI4LTA1In0.uRPFo5CHYe42-qrJgP_ALTs9iAlQCWi8aNZn9bRo6EIQ39z2Ow2P5X_kDovkNAzhDHv8l3GJrPdYzWWbHlBjAQ"
+    },
+    {
+      "serial": "MSD-CET10-000001",
+      "productId": "DMP-CET10",
+      "batch": "DMP-C26B",
+      "mfg": "2026-07",
+      "exp": "2028-06",
+      "status": "active",
+      "route": [
+        "MediScan Demo Labs",
+        "Central Demo Distributor",
+        "Training Pharmacy"
+      ],
+      "code": "MEDISCAN1.eyJ2IjoxLCJpc3MiOiJtZWRpc2Nhbi1kZW1vIiwic2VyaWFsIjoiTVNELUNFVDEwLTAwMDAwMSIsInByb2R1Y3QiOiJETVAtQ0VUMTAiLCJiYXRjaCI6IkRNUC1DMjZCIiwibWZnIjoiMjAyNi0wNyIsImV4cCI6IjIwMjgtMDYifQ.Zlw2PXUDdMprhIqa4le-ypJDbKZchnRAOfsLtK3xSZjdmy8-_B-zXKNOpBfC-Tyx8-Yy4HzPhDc-uEokF4ZAwg"
+    },
+    {
+      "serial": "MSD-CALD3-000001",
+      "productId": "DMP-CALD3",
+      "batch": "DMP-D26C",
+      "mfg": "2026-08",
+      "exp": "2028-07",
+      "status": "recalled",
+      "route": [
+        "Campus Pharma Simulator",
+        "College Demo Store"
+      ],
+      "code": "MEDISCAN1.eyJ2IjoxLCJpc3MiOiJtZWRpc2Nhbi1kZW1vIiwic2VyaWFsIjoiTVNELUNBTEQzLTAwMDAwMSIsInByb2R1Y3QiOiJETVAtQ0FMRDMiLCJiYXRjaCI6IkRNUC1EMjZDIiwibWZnIjoiMjAyNi0wOCIsImV4cCI6IjIwMjgtMDcifQ.AQ9FpS4X7TwxNmZL4kkra0nTr7aI77h3EhW1BYCooaUI0f50UT5_50ACe2L8hjHjg2jYLnPUKtyhnaaBXmOQBg"
+    },
+    {
+      "serial": "MSD-P500-CLONED",
+      "productId": "DMP-PARA500",
+      "batch": "DMP-P26A",
+      "mfg": "2026-06",
+      "exp": "2028-05",
+      "status": "active",
+      "cloneRisk": true,
+      "route": [
+        "MediScan Demo Labs",
+        "North Demo Distributor",
+        "Campus Pharmacy"
+      ],
+      "remoteScans": [
+        {
+          "at": "2026-11-28T09:10:00+05:30",
+          "location": "Delhi demo node"
+        },
+        {
+          "at": "2026-11-28T09:14:00+05:30",
+          "location": "Bengaluru demo node"
+        }
+      ],
+      "code": "MEDISCAN1.eyJ2IjoxLCJpc3MiOiJtZWRpc2Nhbi1kZW1vIiwic2VyaWFsIjoiTVNELVA1MDAtQ0xPTkVEIiwicHJvZHVjdCI6IkRNUC1QQVJBNTAwIiwiYmF0Y2giOiJETVAtUDI2QSIsIm1mZyI6IjIwMjYtMDYiLCJleHAiOiIyMDI4LTA1In0.VhmhnMWjxqT6V9uNyYHvYp3db6PXxMASJdSQAh7V_PWs8P8B7FHAfvBrEAbNilHDSBy4Diy0aGVLjUL6UVVU8g"
+    }
+  ],
+  "samples": {
+    "valid": "MEDISCAN1.eyJ2IjoxLCJpc3MiOiJtZWRpc2Nhbi1kZW1vIiwic2VyaWFsIjoiTVNELVA1MDAtMDAwMDAxIiwicHJvZHVjdCI6IkRNUC1QQVJBNTAwIiwiYmF0Y2giOiJETVAtUDI2QSIsIm1mZyI6IjIwMjYtMDYiLCJleHAiOiIyMDI4LTA1In0.e54beHkUETZIjMrbZGzqoXKkPsFWIq1Pgjx7SrUEW7g58VlHfYcIXC2_QGhu-2cS3djcLR8m2UsJlWLAuS5dDA",
+    "duplicateRisk": "MEDISCAN1.eyJ2IjoxLCJpc3MiOiJtZWRpc2Nhbi1kZW1vIiwic2VyaWFsIjoiTVNELVA1MDAtQ0xPTkVEIiwicHJvZHVjdCI6IkRNUC1QQVJBNTAwIiwiYmF0Y2giOiJETVAtUDI2QSIsIm1mZyI6IjIwMjYtMDYiLCJleHAiOiIyMDI4LTA1In0.VhmhnMWjxqT6V9uNyYHvYp3db6PXxMASJdSQAh7V_PWs8P8B7FHAfvBrEAbNilHDSBy4Diy0aGVLjUL6UVVU8g",
+    "recalled": "MEDISCAN1.eyJ2IjoxLCJpc3MiOiJtZWRpc2Nhbi1kZW1vIiwic2VyaWFsIjoiTVNELUNBTEQzLTAwMDAwMSIsInByb2R1Y3QiOiJETVAtQ0FMRDMiLCJiYXRjaCI6IkRNUC1EMjZDIiwibWZnIjoiMjAyNi0wOCIsImV4cCI6IjIwMjgtMDcifQ.AQ9FpS4X7TwxNmZL4kkra0nTr7aI77h3EhW1BYCooaUI0f50UT5_50ACe2L8hjHjg2jYLnPUKtyhnaaBXmOQBg",
+    "tampered": "MEDISCAN1.XeyJ2IjoxLCJpc3MiOiJtZWRpc2Nhbi1kZW1vIiwic2VyaWFsIjoiTVNELVA1MDAtMDAwMDAxIiwicHJvZHVjdCI6IkRNUC1QQVJBNTAwIiwiYmF0Y2giOiJETVAtUDI2QSIsIm1mZyI6IjIwMjYtMDYiLCJleHAiOiIyMDI4LTA1In0.e54beHkUETZIjMrbZGzqoXKkPsFWIq1Pgjx7SrUEW7g58VlHfYcIXC2_QGhu-2cS3djcLR8m2UsJlWLAuS5dDA"
+  }
+}
